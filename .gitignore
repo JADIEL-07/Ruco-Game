@@ -7,3 +7,6 @@ node_modules/
 *.aab
 *.keystore
 .DS_Store
+
+# Descargables publicos de la web (si se permiten en git)
+!web/frontend/downloads/*.apk

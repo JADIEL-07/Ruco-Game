@@ -2,8 +2,8 @@
 // web/frontend/downloads/ y cambia `file` (null = "Proximamente").
 const RUCO_DOWNLOADS = {
   version: '0.1.0',
-  windows: { file: null, size: '' }, // ej: 'downloads/RucoGame-Windows.zip', size: '45 MB'
-  android: { file: null, size: '' }, // ej: 'downloads/RucoGame.apk',         size: '38 MB'
+  windows: { file: 'downloads/RucoGame-Windows.zip', size: '40 MB' },
+  android: { file: 'downloads/RucoGame.apk', size: '54 MB' },
 };
 
 document.querySelectorAll('[data-download]').forEach(btn => {
