@@ -1,0 +1,9 @@
+builds/*
+!builds/.gitkeep
+node_modules/
+.env
+.godot/
+*.apk
+*.aab
+*.keystore
+.DS_Store

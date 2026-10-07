@@ -1,0 +1,10 @@
+services:
+  ruco-web:
+    build: .
+    container_name: ruco-web
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    volumes:
+      # Sube aqui el .apk/.zip sin reconstruir la imagen
+      - ./frontend/downloads:/usr/share/nginx/html/downloads:ro
