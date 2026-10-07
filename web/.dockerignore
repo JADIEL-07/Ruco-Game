@@ -1,0 +1,6 @@
+backend/
+Dockerfile
+docker-compose.yml
+.dockerignore
+**/.gitkeep
+**/.DS_Store
