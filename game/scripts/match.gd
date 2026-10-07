@@ -435,7 +435,7 @@ func _end_match() -> void:
 	over_ui.modulate.a = 0.0
 	var t := create_tween()
 	t.tween_property(over_ui, "modulate:a", 1.0, 0.5)
-	var won := score[0] > score[1] or (not Game.vs_cpu and score[0] != score[1])
+	var won: bool = score[0] > score[1] or (not Game.vs_cpu and score[0] != score[1])
 	if won:
 		confetti.burst(Vector2(Game.W / 2.0, 250.0), 200)
 		stadium.cheer = 1.0
