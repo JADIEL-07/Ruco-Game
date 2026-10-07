@@ -1,0 +1,464 @@
+extends Control
+## Partido 1 vs 1: 90 segundos, porterias en los extremos y red en la mitad.
+
+enum State { COUNTDOWN, PLAY, GOAL, OVER }
+
+const SUBSTEPS := 4
+
+var state := State.COUNTDOWN
+var time_left := Game.MATCH_TIME
+var overtime := false
+var over_after_goal := false
+var score := [0, 0]
+var shake := 0.0
+var _cd := 3.0
+var _cd_last := 4
+var _goal_t := 0.0
+var _banner_t := 0.0
+var _hit_cd := 0.0
+var _ai: AIBrain
+
+var world: Node2D
+var stadium: Stadium
+var ball: Ball
+var players: Array[Player] = []
+var confetti: Confetti
+
+var lbl_time: Label
+var lbl_score: Array[Label] = [null, null]
+var banner: Label
+var sub_banner: Label
+var pause_ui: Control
+var over_ui: Control
+var over_title: Label
+var over_sub: Label
+var _paused_ui := false
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	_build_world()
+	_build_hud()
+	_build_overlays()
+	if Game.is_mobile():
+		_build_touch()
+	if Game.vs_cpu:
+		_ai = AIBrain.new()
+	_kickoff(randi() % 2)
+
+
+# ------------------------------------------------------------------ construccion
+func _build_world() -> void:
+	world = Node2D.new()
+	add_child(world)
+
+	stadium = Stadium.new()
+	world.add_child(stadium)
+
+	ball = Ball.new()
+	ball.bounced.connect(_on_ball_bounced)
+	world.add_child(ball)
+
+	for i in 2:
+		var p := Player.new()
+		p.setup(i)
+		p.landed.connect(func(): Sfx.play("bounce", -8.0, 1.3))
+		p.kicked.connect(func(): Sfx.play("kick", -3.0, randf_range(0.95, 1.1)))
+		world.add_child(p)
+		players.append(p)
+	players[0].tag = "TU" if Game.vs_cpu else "J1"
+	players[1].tag = "CPU" if Game.vs_cpu else "J2"
+
+	confetti = Confetti.new()
+	confetti.z_index = 20
+	world.add_child(confetti)
+
+
+func _panel(pos: Vector2, sz: Vector2, color: Color) -> Panel:
+	var pn := Panel.new()
+	pn.position = pos
+	pn.size = sz
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = color
+	sb.set_corner_radius_all(24)
+	sb.set_border_width_all(4)
+	sb.border_color = Color.WHITE
+	sb.shadow_color = Color(0, 0, 0, 0.5)
+	sb.shadow_offset = Vector2(0, 5)
+	pn.add_theme_stylebox_override("panel", sb)
+	pn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return pn
+
+
+func _build_hud() -> void:
+	var hud := Control.new()
+	hud.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(hud)
+
+	var names := [Game.player_name if Game.vs_cpu else "Jugador 1", "CPU" if Game.vs_cpu else "Jugador 2"]
+	for i in 2:
+		var left := i == 0
+		var x := 24.0 if left else Game.W - 24.0 - 84.0
+		var face := TextureRect.new()
+		face.texture = players[i].head_tex
+		face.position = Vector2(x, 14)
+		face.size = Vector2(84, 84)
+		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		hud.add_child(face)
+		var nm := Game.make_label(names[i].to_upper(), 28, players[i].ring_color, 6)
+		nm.position = Vector2(x + 94.0, 30) if left else Vector2(x - 304.0, 30)
+		nm.size = Vector2(300, 50)
+		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT
+		hud.add_child(nm)
+
+	var pl := _panel(Vector2(440, 12), Vector2(120, 84), Color(0.01, 0.2, 0.4, 0.9))
+	var pt := _panel(Vector2(570, 8), Vector2(140, 92), Color(0.02, 0.04, 0.1, 0.92))
+	var pr := _panel(Vector2(720, 12), Vector2(120, 84), Color(0.4, 0.3, 0.0, 0.9))
+	hud.add_child(pl)
+	hud.add_child(pt)
+	hud.add_child(pr)
+
+	lbl_score[0] = Game.make_label("0", 64, Color.WHITE, 8)
+	lbl_score[0].set_anchors_preset(Control.PRESET_FULL_RECT)
+	pl.add_child(lbl_score[0])
+	lbl_score[1] = Game.make_label("0", 64, Color.WHITE, 8)
+	lbl_score[1].set_anchors_preset(Control.PRESET_FULL_RECT)
+	pr.add_child(lbl_score[1])
+	lbl_time = Game.make_label("90", 66, Game.C_YELLOW, 8)
+	lbl_time.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pt.add_child(lbl_time)
+
+	banner = Game.make_label("", 150, Game.C_YELLOW, 18)
+	banner.position = Vector2(0, 190)
+	banner.size = Vector2(Game.W, 190)
+	banner.pivot_offset = Vector2(Game.W / 2.0, 95)
+	banner.modulate.a = 0.0
+	add_child(banner)
+	sub_banner = Game.make_label("", 44, Color.WHITE, 8)
+	sub_banner.position = Vector2(0, 370)
+	sub_banner.size = Vector2(Game.W, 70)
+	sub_banner.modulate.a = 0.0
+	add_child(sub_banner)
+
+	var pb := Game.make_button("II", Game.C_SKY, Game.C_NAVY, 34, Vector2(78, 66))
+	pb.position = Vector2(Game.W / 2.0 - 39.0, 110)
+	pb.pressed.connect(_toggle_pause)
+	add_child(pb)
+
+	var watcher := Node.new()
+	watcher.set_script(load("res://scripts/pause_watcher.gd"))
+	add_child(watcher)
+	watcher.connect("toggled", _toggle_pause)
+
+
+func _build_overlays() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 50
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(layer)
+
+	# Pausa
+	pause_ui = Control.new()
+	pause_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pause_ui.visible = false
+	layer.add_child(pause_ui)
+	var sh := ColorRect.new()
+	sh.color = Color(0, 0, 0, 0.7)
+	sh.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pause_ui.add_child(sh)
+	var pv := VBoxContainer.new()
+	pv.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pv.alignment = BoxContainer.ALIGNMENT_CENTER
+	pv.add_theme_constant_override("separation", 18)
+	pause_ui.add_child(pv)
+	pv.add_child(Game.make_label("PAUSA", 96, Game.C_YELLOW, 14))
+	var b1 := Game.make_button("REANUDAR", Game.C_YELLOW, Game.C_NAVY, 40, Vector2(440, 90))
+	var b2 := Game.make_button("SALIR AL MENU", Game.C_RED, Color.WHITE, 34, Vector2(440, 80))
+	for b in [b1, b2]:
+		var w := CenterContainer.new()
+		w.add_child(b)
+		pv.add_child(w)
+	b1.pressed.connect(_toggle_pause)
+	b2.pressed.connect(_to_menu)
+
+	# Fin del partido
+	over_ui = Control.new()
+	over_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+	over_ui.visible = false
+	layer.add_child(over_ui)
+	var sh2 := ColorRect.new()
+	sh2.color = Color(0, 0, 0, 0.72)
+	sh2.set_anchors_preset(Control.PRESET_FULL_RECT)
+	over_ui.add_child(sh2)
+	var ov := VBoxContainer.new()
+	ov.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ov.alignment = BoxContainer.ALIGNMENT_CENTER
+	ov.add_theme_constant_override("separation", 16)
+	over_ui.add_child(ov)
+	ov.add_child(Game.make_label("FIN DEL PARTIDO", 40, Game.C_SKY, 8))
+	over_title = Game.make_label("", 96, Game.C_YELLOW, 14)
+	ov.add_child(over_title)
+	over_sub = Game.make_label("", 64, Color.WHITE, 10)
+	ov.add_child(over_sub)
+	var b3 := Game.make_button("REVANCHA", Game.C_YELLOW, Game.C_NAVY, 40, Vector2(440, 90))
+	var b4 := Game.make_button("MENU", Game.C_SKY, Game.C_NAVY, 34, Vector2(440, 80))
+	for b in [b3, b4]:
+		var w2 := CenterContainer.new()
+		w2.add_child(b)
+		ov.add_child(w2)
+	b3.pressed.connect(func(): Game.go("res://scenes/match.tscn"))
+	b4.pressed.connect(_to_menu)
+
+
+func _build_touch() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+	var defs := [
+		["p1_left", "left", "", Vector2(26, 570)],
+		["p1_right", "right", "", Vector2(176, 570)],
+		["p1_jump", "text", "SALTAR", Vector2(960, 570)],
+		["p1_kick", "text", "PATEAR", Vector2(1110, 570)],
+	]
+	for d in defs:
+		var tb := TouchButton.new()
+		tb.action = d[0]
+		tb.kind = d[1]
+		tb.caption = d[2]
+		tb.position = d[3]
+		tb.size = Vector2(130, 130)
+		tb.tint = Game.C_YELLOW if d[1] == "text" else Game.C_SKY
+		layer.add_child(tb)
+
+
+# ------------------------------------------------------------------ flujo
+func _kickoff(side: int) -> void:
+	for p in players:
+		p.reset_pos()
+	var x := Game.NET_X + (-210.0 if side == 0 else 210.0)
+	ball.reset(Vector2(x, 230.0))
+	ball.frozen = true
+	state = State.COUNTDOWN
+	_cd = 3.0
+	_cd_last = 4
+	if overtime:
+		_show_banner("PRORROGA", "Gol de oro", Game.C_RED, 1.6)
+
+
+func _show_banner(text: String, sub: String, color: Color, time: float) -> void:
+	banner.text = text
+	banner.add_theme_color_override("font_color", color)
+	sub_banner.text = sub
+	_banner_t = time
+	banner.modulate.a = 1.0
+	sub_banner.modulate.a = 1.0 if sub != "" else 0.0
+	banner.scale = Vector2(1.6, 1.6)
+	var t := create_tween()
+	t.tween_property(banner, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _toggle_pause() -> void:
+	if state == State.OVER:
+		return
+	_paused_ui = not _paused_ui
+	get_tree().paused = _paused_ui
+	pause_ui.visible = _paused_ui
+
+
+func _to_menu() -> void:
+	get_tree().paused = false
+	Game.go("res://scenes/menu.tscn")
+
+
+# ------------------------------------------------------------------ bucle
+func _read_input(i: int) -> Dictionary:
+	var pre := "p1_" if i == 0 else "p2_"
+	var mv := Input.get_axis(pre + "left", pre + "right")
+	var jp := Input.is_action_just_pressed(pre + "jump")
+	var kk := Input.is_action_just_pressed(pre + "kick")
+	if Game.vs_cpu and i == 0:
+		# Contra la CPU, el jugador 1 tambien puede usar las flechas
+		mv = clampf(mv + Input.get_axis("p2_left", "p2_right"), -1.0, 1.0)
+		jp = jp or Input.is_action_just_pressed("p2_jump")
+		kk = kk or Input.is_action_just_pressed("p2_kick")
+	return {"move": mv, "jump": jp, "kick": kk}
+
+
+func _physics_process(dt: float) -> void:
+	_hit_cd -= dt
+	var active := state == State.COUNTDOWN or state == State.PLAY
+	for i in 2:
+		var p := players[i]
+		var inp := {"move": 0.0, "jump": false, "kick": false}
+		if active:
+			if i == 1 and Game.vs_cpu:
+				inp = _ai.decide(p, ball, dt)
+			else:
+				inp = _read_input(i)
+		p.step(dt, inp["move"], inp["jump"], inp["kick"])
+
+	match state:
+		State.COUNTDOWN:
+			_cd -= dt
+			var n := int(ceil(_cd))
+			if n != _cd_last and n > 0:
+				_cd_last = n
+				_show_banner(str(n), "", Game.C_YELLOW, 0.8)
+				Sfx.play("click", 0.0, 1.0 + (3 - n) * 0.15)
+			if _cd <= 0.0:
+				state = State.PLAY
+				ball.frozen = false
+				_show_banner("YA!", "", Game.C_GREEN, 0.7)
+				Sfx.play("whistle")
+		State.PLAY:
+			time_left -= dt
+			_simulate(dt)
+			_check_goal()
+			if time_left <= 0.0:
+				_time_up()
+		State.GOAL:
+			_simulate(dt)
+			_goal_t -= dt
+			if _goal_t <= 0.0:
+				if over_after_goal:
+					_end_match()
+				else:
+					_kickoff(0 if _last_scorer == 1 else 1)
+		State.OVER:
+			_simulate(dt)
+
+
+var _last_scorer := 0
+
+
+func _simulate(dt: float) -> void:
+	var sub := dt / SUBSTEPS
+	for s in SUBSTEPS:
+		ball.integrate(sub)
+		for p in players:
+			_collide_circle(p.position, Player.R, p.vel, 0.9, p, true)
+			_collide_circle(p.foot_pos(), Player.FOOT_R, p.foot_vel * 0.5, 0.7, p, false)
+		ball.collide_static(sub)
+	for p in players:
+		if p.try_kick(ball):
+			Sfx.play("hit", 0.0, 0.8)
+			shake = maxf(shake, 5.0)
+
+
+func _collide_circle(c: Vector2, r: float, cvel: Vector2, rest: float, p: Player, is_head: bool) -> void:
+	if ball.frozen:
+		return
+	var d := ball.position - c
+	var minr := Ball.R + r
+	var dist := d.length()
+	if dist >= minr or dist < 0.001:
+		return
+	var n := d / dist
+	ball.position = c + n * minr
+	var rel := ball.vel - cvel
+	var vn := rel.dot(n)
+	if vn < 0.0:
+		ball.vel -= (1.0 + rest) * vn * n
+		if is_head:
+			ball.vel += n * 130.0 + cvel * 0.3
+		ball.spin += -n.x * 4.0
+		if _hit_cd <= 0.0 and absf(vn) > 160.0:
+			_hit_cd = 0.08
+			Sfx.play("hit", clampf(-6.0 + absf(vn) / 250.0, -8.0, 2.0), randf_range(0.9, 1.15))
+			ball._squash(n.angle(), clampf(absf(vn) / 3000.0, 0.05, 0.25))
+			if is_head:
+				p.squash = clampf(absf(vn) / 6000.0, 0.03, 0.12)
+				shake = maxf(shake, clampf(absf(vn) / 140.0, 2.0, 9.0))
+
+
+func _check_goal() -> void:
+	if ball.position.y <= Game.GOAL_TOP:
+		return
+	if ball.position.x < Game.GOAL_W - 15.0:
+		_goal(1)
+	elif ball.position.x > Game.W - Game.GOAL_W + 15.0:
+		_goal(0)
+
+
+func _goal(scorer: int) -> void:
+	_last_scorer = scorer
+	score[scorer] += 1
+	state = State.GOAL
+	_goal_t = 2.4
+	over_after_goal = overtime
+	stadium.cheer = 1.0
+	shake = 20.0
+	Sfx.play("goal")
+	confetti.burst(Vector2(Game.W / 2.0, 300.0), 140)
+	confetti.burst(Vector2(Game.W * (0.2 if scorer == 1 else 0.8), 400.0), 60)
+	lbl_score[scorer].text = str(score[scorer])
+	lbl_score[scorer].pivot_offset = lbl_score[scorer].size / 2.0
+	var t := create_tween()
+	t.tween_property(lbl_score[scorer], "scale", Vector2(1.6, 1.6), 0.15)
+	t.tween_property(lbl_score[scorer], "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	_show_banner("GOOOL!", _scorer_name(scorer), Game.C_YELLOW, 2.2)
+
+
+func _scorer_name(i: int) -> String:
+	if Game.vs_cpu:
+		return Game.player_name.to_upper() if i == 0 else "CPU"
+	return "JUGADOR %d" % (i + 1)
+
+
+func _time_up() -> void:
+	if score[0] == score[1] and not overtime:
+		overtime = true
+		time_left = Game.OVERTIME
+		Sfx.play("whistle")
+		_kickoff(randi() % 2)
+	else:
+		_end_match()
+
+
+func _end_match() -> void:
+	state = State.OVER
+	time_left = maxf(time_left, 0.0)
+	Sfx.play("end")
+	var res := ""
+	var sub := "%d  -  %d" % [score[0], score[1]]
+	if score[0] == score[1]:
+		res = "EMPATE"
+	elif Game.vs_cpu:
+		res = "GANASTE!" if score[0] > score[1] else "PERDISTE"
+	else:
+		res = "GANA EL J%d" % (1 if score[0] > score[1] else 2)
+	over_title.text = res
+	over_sub.text = sub
+	over_ui.visible = true
+	over_ui.modulate.a = 0.0
+	var t := create_tween()
+	t.tween_property(over_ui, "modulate:a", 1.0, 0.5)
+	var won := score[0] > score[1] or (not Game.vs_cpu and score[0] != score[1])
+	if won:
+		confetti.burst(Vector2(Game.W / 2.0, 250.0), 200)
+		stadium.cheer = 1.0
+
+
+func _process(dt: float) -> void:
+	if state == State.PLAY:
+		var secs := int(ceil(maxf(time_left, 0.0)))
+		lbl_time.text = str(secs)
+		lbl_time.add_theme_color_override("font_color", Game.C_RED if (secs <= 10 or overtime) else Game.C_YELLOW)
+	if _banner_t > 0.0:
+		_banner_t -= dt
+		if _banner_t <= 0.0:
+			var t := create_tween().set_parallel(true)
+			t.tween_property(banner, "modulate:a", 0.0, 0.3)
+			t.tween_property(sub_banner, "modulate:a", 0.0, 0.3)
+	shake = move_toward(shake, 0.0, dt * 40.0)
+	world.position = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * shake
+
+
+func _on_ball_bounced(strength: float, kind: String) -> void:
+	if kind == "ground" and strength > 350.0:
+		Sfx.play("bounce", clampf(-10.0 + strength / 200.0, -10.0, 0.0))
+	elif kind == "post" and strength > 250.0:
+		Sfx.play("hit", -4.0, 1.5)
+		shake = maxf(shake, 6.0)
