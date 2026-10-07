@@ -1,5 +1,6 @@
 extends Control
-## Partido 1 vs 1: 90 segundos, porterias en los extremos y red en la mitad.
+## Partido 1 vs 1: 90 segundos, porterias en los extremos. La mitad de la cancha es una barrera invisible
+## que solo detiene a los jugadores (el balon pasa libremente).
 
 enum State { COUNTDOWN, PLAY, GOAL, OVER }
 
@@ -17,8 +18,11 @@ var _goal_t := 0.0
 var _banner_t := 0.0
 var _hit_cd := 0.0
 var _ai: AIBrain
+var _last_scorer := 0
+var _arena_off := Vector2.ZERO
 
 var world: Node2D
+var hud: Control
 var stadium: Stadium
 var ball: Ball
 var players: Array[Player] = []
@@ -43,8 +47,17 @@ func _ready() -> void:
 	if Game.is_mobile():
 		_build_touch()
 	if Game.vs_cpu:
-		_ai = AIBrain.new()
+		_ai = AIBrain.new(Game.difficulty)
+	get_viewport().size_changed.connect(_layout)
+	_layout()
 	_kickoff(randi() % 2)
+
+
+## Centra la arena de 1280x720 en cualquier tamano/proporcion de pantalla.
+func _layout() -> void:
+	var vs := get_viewport_rect().size
+	_arena_off = ((vs - Vector2(Game.W, Game.H)) / 2.0).floor()
+	hud.position = _arena_off
 
 
 # ------------------------------------------------------------------ construccion
@@ -91,23 +104,26 @@ func _panel(pos: Vector2, sz: Vector2, color: Color) -> Panel:
 
 
 func _build_hud() -> void:
-	var hud := Control.new()
-	hud.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hud = Control.new()
+	hud.size = Vector2(Game.W, Game.H)
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(hud)
 
 	var names := [Game.player_name if Game.vs_cpu else "Jugador 1", "CPU" if Game.vs_cpu else "Jugador 2"]
+	if Game.vs_cpu:
+		names[1] = "CPU - %s" % Game.DIFF_NAMES[Game.difficulty]
 	for i in 2:
 		var left := i == 0
 		var x := 24.0 if left else Game.W - 24.0 - 84.0
 		var face := TextureRect.new()
 		face.texture = players[i].head_tex
-		face.position = Vector2(x, 14)
-		face.size = Vector2(84, 84)
 		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		face.custom_minimum_size = Vector2(84, 84)
+		face.position = Vector2(x, 14)
+		face.size = Vector2(84, 84)
 		hud.add_child(face)
-		var nm := Game.make_label(names[i].to_upper(), 28, players[i].ring_color, 6)
+		var nm := Game.make_label(String(names[i]).to_upper(), 26, players[i].ring_color, 6)
 		nm.position = Vector2(x + 94.0, 30) if left else Vector2(x - 304.0, 30)
 		nm.size = Vector2(300, 50)
 		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT
@@ -135,17 +151,17 @@ func _build_hud() -> void:
 	banner.size = Vector2(Game.W, 190)
 	banner.pivot_offset = Vector2(Game.W / 2.0, 95)
 	banner.modulate.a = 0.0
-	add_child(banner)
+	hud.add_child(banner)
 	sub_banner = Game.make_label("", 44, Color.WHITE, 8)
 	sub_banner.position = Vector2(0, 370)
 	sub_banner.size = Vector2(Game.W, 70)
 	sub_banner.modulate.a = 0.0
-	add_child(sub_banner)
+	hud.add_child(sub_banner)
 
 	var pb := Game.make_button("II", Game.C_SKY, Game.C_NAVY, 34, Vector2(78, 66))
 	pb.position = Vector2(Game.W / 2.0 - 39.0, 110)
 	pb.pressed.connect(_toggle_pause)
-	add_child(pb)
+	hud.add_child(pb)
 
 	var watcher := Node.new()
 	watcher.set_script(load("res://scripts/pause_watcher.gd"))
@@ -216,21 +232,34 @@ func _build_touch() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 10
 	add_child(layer)
+	# izquierda: mover | derecha: saltar y patear (pegados a los bordes de la pantalla, sea cual sea su tamano)
 	var defs := [
-		["p1_left", "left", "", Vector2(26, 570)],
-		["p1_right", "right", "", Vector2(176, 570)],
-		["p1_jump", "text", "SALTAR", Vector2(960, 570)],
-		["p1_kick", "text", "PATEAR", Vector2(1110, 570)],
+		["p1_left", "left", "", true, 24.0],
+		["p1_right", "right", "", true, 164.0],
+		["p1_jump", "text", "SALTAR", false, 164.0],
+		["p1_kick", "text", "PATEAR", false, 24.0],
 	]
 	for d in defs:
 		var tb := TouchButton.new()
 		tb.action = d[0]
 		tb.kind = d[1]
 		tb.caption = d[2]
-		tb.position = d[3]
-		tb.size = Vector2(130, 130)
 		tb.tint = Game.C_YELLOW if d[1] == "text" else Game.C_SKY
 		layer.add_child(tb)
+		var on_left: bool = d[3]
+		var off: float = d[4]
+		tb.anchor_top = 1.0
+		tb.anchor_bottom = 1.0
+		tb.anchor_left = 0.0 if on_left else 1.0
+		tb.anchor_right = tb.anchor_left
+		tb.offset_top = -150.0
+		tb.offset_bottom = -20.0
+		if on_left:
+			tb.offset_left = off
+			tb.offset_right = off + 130.0
+		else:
+			tb.offset_right = -off
+			tb.offset_left = -off - 130.0
 
 
 # ------------------------------------------------------------------ flujo
@@ -286,7 +315,9 @@ func _read_input(i: int) -> Dictionary:
 	return {"move": mv, "jump": jp, "kick": kk}
 
 
-func _physics_process(dt: float) -> void:
+## Un solo bucle con paso variable (limitado): fluido a 60, 90 o 120 fps.
+func _process(delta: float) -> void:
+	var dt := minf(delta, 1.0 / 30.0)
 	_hit_cd -= dt
 	var active := state == State.COUNTDOWN or state == State.PLAY
 	for i in 2:
@@ -329,8 +360,20 @@ func _physics_process(dt: float) -> void:
 		State.OVER:
 			_simulate(dt)
 
-
-var _last_scorer := 0
+	# HUD y camara
+	if state == State.PLAY:
+		var secs := int(ceil(maxf(time_left, 0.0)))
+		if lbl_time.text != str(secs):
+			lbl_time.text = str(secs)
+			lbl_time.add_theme_color_override("font_color", Game.C_RED if (secs <= 10 or overtime) else Game.C_YELLOW)
+	if _banner_t > 0.0:
+		_banner_t -= dt
+		if _banner_t <= 0.0:
+			var t := create_tween().set_parallel(true)
+			t.tween_property(banner, "modulate:a", 0.0, 0.3)
+			t.tween_property(sub_banner, "modulate:a", 0.0, 0.3)
+	shake = move_toward(shake, 0.0, dt * 40.0)
+	world.position = _arena_off + Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * shake
 
 
 func _simulate(dt: float) -> void:
@@ -338,8 +381,8 @@ func _simulate(dt: float) -> void:
 	for s in SUBSTEPS:
 		ball.integrate(sub)
 		for p in players:
-			_collide_circle(p.position, Player.R, p.vel, 0.9, p, true)
-			_collide_circle(p.foot_pos(), Player.FOOT_R, p.foot_vel * 0.5, 0.7, p, false)
+			_collide_poly(p.world_poly(), p.vel, 0.9, p)
+			_collide_circle(p.foot_pos(), Player.FOOT_R, p.foot_vel * 0.5, 0.7)
 		ball.collide_static(sub)
 	for p in players:
 		if p.try_kick(ball):
@@ -347,7 +390,48 @@ func _simulate(dt: float) -> void:
 			shake = maxf(shake, 5.0)
 
 
-func _collide_circle(c: Vector2, r: float, cvel: Vector2, rest: float, p: Player, is_head: bool) -> void:
+## Choque del balon contra la silueta real de la cara (poligono).
+func _collide_poly(pts: PackedVector2Array, cvel: Vector2, rest: float, p: Player) -> void:
+	if ball.frozen:
+		return
+	var c := ball.position
+	var best := INF
+	var q := Vector2.ZERO
+	var n_pts := pts.size()
+	for i in n_pts:
+		var a := pts[i]
+		var ab := pts[(i + 1) % n_pts] - a
+		var t := clampf((c - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+		var cp := a + ab * t
+		var d2 := c.distance_squared_to(cp)
+		if d2 < best:
+			best = d2
+			q = cp
+	var inside := Geometry2D.is_point_in_polygon(c, pts)
+	var dist := sqrt(best)
+	var n: Vector2
+	if inside:
+		n = (q - c).normalized() if dist > 0.001 else Vector2.UP
+	else:
+		if dist >= Ball.R or dist < 0.001:
+			return
+		n = (c - q) / dist
+	ball.position = q + n * Ball.R
+	var rel := ball.vel - cvel
+	var vn := rel.dot(n)
+	if vn < 0.0:
+		ball.vel -= (1.0 + rest) * vn * n
+		ball.vel += n * 130.0 + cvel * 0.3
+		ball.spin += -n.x * 4.0
+		if _hit_cd <= 0.0 and absf(vn) > 160.0:
+			_hit_cd = 0.08
+			Sfx.play("hit", clampf(-6.0 + absf(vn) / 250.0, -8.0, 2.0), randf_range(0.9, 1.15))
+			ball._squash(n.angle(), clampf(absf(vn) / 3000.0, 0.05, 0.25))
+			p.squash = clampf(absf(vn) / 6000.0, 0.03, 0.12)
+			shake = maxf(shake, clampf(absf(vn) / 140.0, 2.0, 9.0))
+
+
+func _collide_circle(c: Vector2, r: float, cvel: Vector2, rest: float) -> void:
 	if ball.frozen:
 		return
 	var d := ball.position - c
@@ -357,20 +441,14 @@ func _collide_circle(c: Vector2, r: float, cvel: Vector2, rest: float, p: Player
 		return
 	var n := d / dist
 	ball.position = c + n * minr
-	var rel := ball.vel - cvel
-	var vn := rel.dot(n)
+	var vn := (ball.vel - cvel).dot(n)
 	if vn < 0.0:
 		ball.vel -= (1.0 + rest) * vn * n
-		if is_head:
-			ball.vel += n * 130.0 + cvel * 0.3
 		ball.spin += -n.x * 4.0
 		if _hit_cd <= 0.0 and absf(vn) > 160.0:
 			_hit_cd = 0.08
 			Sfx.play("hit", clampf(-6.0 + absf(vn) / 250.0, -8.0, 2.0), randf_range(0.9, 1.15))
 			ball._squash(n.angle(), clampf(absf(vn) / 3000.0, 0.05, 0.25))
-			if is_head:
-				p.squash = clampf(absf(vn) / 6000.0, 0.03, 0.12)
-				shake = maxf(shake, clampf(absf(vn) / 140.0, 2.0, 9.0))
 
 
 func _check_goal() -> void:
@@ -391,8 +469,8 @@ func _goal(scorer: int) -> void:
 	stadium.cheer = 1.0
 	shake = 20.0
 	Sfx.play("goal")
-	confetti.burst(Vector2(Game.W / 2.0, 300.0), 140)
-	confetti.burst(Vector2(Game.W * (0.2 if scorer == 1 else 0.8), 400.0), 60)
+	confetti.burst(Vector2(Game.W / 2.0, 300.0), 90)
+	confetti.burst(Vector2(Game.W * (0.2 if scorer == 1 else 0.8), 400.0), 40)
 	lbl_score[scorer].text = str(score[scorer])
 	lbl_score[scorer].pivot_offset = lbl_score[scorer].size / 2.0
 	var t := create_tween()
@@ -437,23 +515,8 @@ func _end_match() -> void:
 	t.tween_property(over_ui, "modulate:a", 1.0, 0.5)
 	var won: bool = score[0] > score[1] or (not Game.vs_cpu and score[0] != score[1])
 	if won:
-		confetti.burst(Vector2(Game.W / 2.0, 250.0), 200)
+		confetti.burst(Vector2(Game.W / 2.0, 250.0), 120)
 		stadium.cheer = 1.0
-
-
-func _process(dt: float) -> void:
-	if state == State.PLAY:
-		var secs := int(ceil(maxf(time_left, 0.0)))
-		lbl_time.text = str(secs)
-		lbl_time.add_theme_color_override("font_color", Game.C_RED if (secs <= 10 or overtime) else Game.C_YELLOW)
-	if _banner_t > 0.0:
-		_banner_t -= dt
-		if _banner_t <= 0.0:
-			var t := create_tween().set_parallel(true)
-			t.tween_property(banner, "modulate:a", 0.0, 0.3)
-			t.tween_property(sub_banner, "modulate:a", 0.0, 0.3)
-	shake = move_toward(shake, 0.0, dt * 40.0)
-	world.position = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * shake
 
 
 func _on_ball_bounced(strength: float, kind: String) -> void:

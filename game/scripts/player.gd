@@ -1,11 +1,11 @@
 class_name Player
 extends Node2D
-## Jugador: una cabeza grande (con la cara) y un pie que patea. La posicion del nodo es el centro de la cabeza.
+## Jugador: la cara (con su silueta real como colision) y un pie que patea.
+## La posicion del nodo es el centro de la cara.
 
 signal landed
 signal kicked
 
-const R := 62.0
 const FOOT_R := 22.0
 const MOVE_SPEED := 430.0
 const JUMP_V := -880.0
@@ -28,28 +28,53 @@ var home_x := 0.0
 var foot_vel := Vector2.ZERO
 var squash := 0.0
 var head_tex: Texture2D = null
+var head_size := Vector2(140, 150)
+var poly := PackedVector2Array()
+var half_h := 75.0
 var ring_color := Color.WHITE
 var _foot_prev := Vector2.ZERO
 var _tilt := 0.0
+var _dirty := true
 
 
 func setup(i: int) -> void:
 	idx = i
 	dir = 1 if i == 0 else -1
-	rest_y = Game.GROUND_Y - (R + 4.0 + FOOT_R)
 	if i == 0:
-		x_min = 80.0
-		x_max = Game.NET_X - Game.NET_HALF_W - R - 6.0
-		home_x = 290.0
-		ring_color = Color("38BDF8")
 		head_tex = load("res://assets/sprites/head_p1.png")
+		head_size = HeadShapes.P1_SIZE
+		poly = HeadShapes.P1_POLY
+		ring_color = Color("38BDF8")
 	else:
-		x_min = Game.NET_X + Game.NET_HALF_W + R + 6.0
-		x_max = Game.W - 80.0
-		home_x = 990.0
-		ring_color = Color("FFDF00")
 		head_tex = load("res://assets/sprites/head_p2.png")
+		head_size = HeadShapes.P2_SIZE
+		poly = HeadShapes.P2_POLY
+		ring_color = Color("FFDF00")
+	half_h = head_size.y / 2.0
+	rest_y = Game.GROUND_Y - (half_h + 2.0 + FOOT_R)
+	var minx := 1e9
+	var maxx := -1e9
+	for p in poly:
+		minx = minf(minx, p.x)
+		maxx = maxf(maxx, p.x)
+	if i == 0:
+		x_min = 8.0 - minx
+		x_max = Game.NET_X - 3.0 - maxx          # barrera invisible en la mitad
+		home_x = 290.0
+	else:
+		x_min = Game.NET_X + 3.0 - minx
+		x_max = Game.W - 8.0 - maxx
+		home_x = 990.0
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	reset_pos()
+
+
+func world_poly() -> PackedVector2Array:
+	var out := PackedVector2Array()
+	out.resize(poly.size())
+	for k in poly.size():
+		out[k] = position + poly[k]
+	return out
 
 
 func reset_pos() -> void:
@@ -60,15 +85,17 @@ func reset_pos() -> void:
 	kick_cd = 0.0
 	_foot_prev = foot_pos()
 	foot_vel = Vector2.ZERO
+	_dirty = true
+	queue_redraw()
 
 
 func foot_local() -> Vector2:
-	var idle := Vector2(dir * 30.0, R + 4.0)
+	var idle := Vector2(dir * head_size.x * 0.22, half_h + 2.0)
 	if kick_t < 0.0:
 		return idle
 	var t := clampf(kick_t / KICK_TIME, 0.0, 1.0)
 	var a := lerpf(deg_to_rad(80.0), deg_to_rad(-25.0), 1.0 - pow(1.0 - t, 2.0))
-	var swing := Vector2(dir * cos(a), sin(a)) * 98.0
+	var swing := Vector2(dir * cos(a), sin(a)) * (half_h + 24.0)
 	var w := clampf(sin(PI * t) * 2.0, 0.0, 1.0)
 	return idle.lerp(swing, w)
 
@@ -114,10 +141,14 @@ func step(dt: float, move: float, jump: bool, kick: bool) -> void:
 	var fp := foot_pos()
 	foot_vel = (fp - _foot_prev) / maxf(dt, 0.0001)
 	_foot_prev = fp
-	# Animacion
+	# Animacion (solo se redibuja si algo cambia)
 	squash = move_toward(squash, 0.0, dt * 1.6)
-	_tilt = lerpf(_tilt, clampf(vel.x / MOVE_SPEED, -1.0, 1.0) * 0.16 * dir + (-0.1 * dir if kick_t >= 0.0 else 0.0), minf(1.0, 14.0 * dt))
-	queue_redraw()
+	var target_tilt := clampf(vel.x / MOVE_SPEED, -1.0, 1.0) * 0.16 * dir + (-0.1 * dir if kick_t >= 0.0 else 0.0)
+	var new_tilt := lerpf(_tilt, target_tilt, minf(1.0, 14.0 * dt))
+	if absf(new_tilt - _tilt) > 0.001 or squash != 0.0 or kick_t >= 0.0 or not on_ground or _dirty:
+		queue_redraw()
+	_tilt = new_tilt
+	_dirty = false
 
 
 ## Aplica el golpe del pie si esta en la ventana activa. Devuelve true si impacto.
@@ -139,23 +170,20 @@ func _draw() -> void:
 	# Sombra
 	var s := clampf(1.0 - (rest_y - position.y) / 600.0, 0.45, 1.0)
 	draw_set_transform(Vector2(0, Game.GROUND_Y - position.y + 4.0), 0.0, Vector2(1.0, 0.2))
-	draw_circle(Vector2.ZERO, 74.0 * s, Color(0, 0, 0, 0.3))
+	draw_circle(Vector2.ZERO, head_size.x * 0.55 * s, Color(0, 0, 0, 0.3))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	var fl := foot_local()
 	var w := clampf(sin(PI * clampf(kick_t / KICK_TIME, 0.0, 1.0)) * 2.0, 0.0, 1.0) if kick_t >= 0.0 else 0.0
-	# Media (pierna) detras de la cabeza
-	draw_line(Vector2(dir * 16.0, R - 14.0), fl + Vector2(-dir * 6.0, -6.0), Color.WHITE, 18.0)
-	draw_line(Vector2(dir * 16.0, R - 14.0), fl + Vector2(-dir * 6.0, -6.0), Color("38BDF8") if idx == 0 else Color("FFDF00"), 5.0)
+	# Media (pierna) detras de la cara
+	var leg_from := Vector2(dir * head_size.x * 0.12, half_h - 16.0)
+	draw_line(leg_from, fl + Vector2(-dir * 6.0, -6.0), Color.WHITE, 18.0)
+	draw_line(leg_from, fl + Vector2(-dir * 6.0, -6.0), ring_color, 5.0)
 
-	# Cabeza (squash & stretch + inclinacion)
+	# Cara (squash & stretch + inclinacion)
 	draw_set_transform(Vector2.ZERO, _tilt, Vector2(1.0 + squash, 1.0 - squash))
 	if head_tex:
-		draw_texture_rect(head_tex, Rect2(-R - 4.0, -R - 4.0, (R + 4.0) * 2.0, (R + 4.0) * 2.0), false)
-	else:
-		draw_circle(Vector2.ZERO, R, Color("E8B890"))
-	draw_arc(Vector2.ZERO, R + 2.0, 0.0, TAU, 56, ring_color, 6.0)
-	draw_arc(Vector2.ZERO, R + 6.0, 0.0, TAU, 56, Color(0.02, 0.04, 0.1), 3.0)
+		draw_texture_rect(head_tex, Rect2(-head_size / 2.0, head_size), false)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	# Zapato
@@ -172,4 +200,5 @@ func _draw() -> void:
 
 	# Etiqueta sobre la cabeza
 	if tag != "" and Game.font:
-		draw_string(Game.font, Vector2(-60, -R - 18.0), tag, HORIZONTAL_ALIGNMENT_CENTER, 120, 26, ring_color)
+		draw_string_outline(Game.font, Vector2(-60, -half_h - 10.0), tag, HORIZONTAL_ALIGNMENT_CENTER, 120, 26, 8, Color(0.02, 0.04, 0.1))
+		draw_string(Game.font, Vector2(-60, -half_h - 10.0), tag, HORIZONTAL_ALIGNMENT_CENTER, 120, 26, ring_color)
