@@ -1,6 +1,7 @@
 class_name Ball
 extends Node2D
-## Balon con fisica propia (circulo) y colisiones con suelo, paredes, larguero y red.
+## Balon con fisica propia (circulo). Colisiona con suelo, paredes y largueros; la mitad de la cancha NO lo detiene.
+## Visual: sprite pre-renderizado (sin _draw por frame) + sombra + estela.
 
 signal bounced(strength: float, kind: String)
 
@@ -14,7 +15,42 @@ var angle := 0.0
 var frozen := false
 var squash := 0.0
 var squash_angle := 0.0
-var _trail: Array[Vector2] = []
+
+var _body: Node2D
+var _sprite: Sprite2D
+var _shadow: Sprite2D
+var _trail: Line2D
+
+
+func _ready() -> void:
+	_shadow = Sprite2D.new()
+	_shadow.texture = load("res://assets/sprites/shadow.png")
+	_shadow.top_level = true
+	_shadow.z_index = -1
+	add_child(_shadow)
+
+	_trail = Line2D.new()
+	_trail.top_level = true
+	_trail.width = R * 1.6
+	_trail.z_index = -1
+	var g := Gradient.new()
+	g.set_color(0, Color(1.0, 0.35, 0.05, 0.0))
+	g.set_color(1, Color(1.0, 0.8, 0.2, 0.55))
+	_trail.gradient = g
+	var wc := Curve.new()
+	wc.add_point(Vector2(0, 0.1))
+	wc.add_point(Vector2(1, 1.0))
+	_trail.width_curve = wc
+	add_child(_trail)
+
+	_body = Node2D.new()
+	add_child(_body)
+	_sprite = Sprite2D.new()
+	_sprite.texture = load("res://assets/sprites/ball.png")
+	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var tw := float(_sprite.texture.get_width())
+	_sprite.scale = Vector2.ONE * (R * 2.0 * 1.06 / tw * 1.0) * (tw / (tw - 8.0))
+	_body.add_child(_sprite)
 
 
 func integrate(dt: float) -> void:
@@ -57,11 +93,6 @@ func collide_static(dt: float) -> void:
 	# Largueros
 	_circle_rect(Rect2(0.0, Game.GOAL_TOP - Game.BAR_H, Game.GOAL_W, Game.BAR_H), 1.0)
 	_circle_rect(Rect2(Game.W - Game.GOAL_W, Game.GOAL_TOP - Game.BAR_H, Game.GOAL_W, Game.BAR_H), -1.0)
-	# Red central
-	var side := signf(position.x - Game.NET_X)
-	if side == 0.0:
-		side = 1.0 if randf() < 0.5 else -1.0
-	_circle_rect(Rect2(Game.NET_X - Game.NET_HALF_W - 3.0, Game.NET_TOP - 8.0, Game.NET_HALF_W * 2.0 + 6.0, Game.GROUND_Y - Game.NET_TOP + 8.0), side)
 
 
 func _circle_rect(rect: Rect2, push: float) -> void:
@@ -77,7 +108,7 @@ func _circle_rect(rect: Rect2, push: float) -> void:
 		vel -= 1.55 * vn * n
 		bounced.emit(absf(vn), "post")
 		_squash(n.angle(), clampf(absf(vn) / 3500.0, 0.03, 0.2))
-	# Evita que el balon se quede quieto encima del larguero o de la red
+	# Evita que el balon se quede quieto encima del larguero
 	if n.y < -0.75 and absf(vel.x) < 90.0:
 		vel.x += push * 160.0
 
@@ -89,47 +120,26 @@ func _squash(a: float, amount: float) -> void:
 
 func _process(dt: float) -> void:
 	squash = move_toward(squash, 0.0, dt * 1.4)
-	if vel.length() > 700.0 and not frozen:
-		_trail.append(global_position)
-		if _trail.size() > 10:
-			_trail.pop_front()
-	elif _trail.size() > 0:
-		_trail.pop_front()
-	queue_redraw()
+	_body.rotation = squash_angle
+	_body.scale = Vector2(1.0 - squash, 1.0 + squash)
+	_sprite.rotation = angle - squash_angle
+	# Sombra
+	var h := clampf((Game.GROUND_Y - position.y) / 500.0, 0.0, 1.0)
+	_shadow.global_position = Vector2(global_position.x, global_position.y + (Game.GROUND_Y - position.y) + 6.0)
+	_shadow.scale = Vector2(1.0 - h * 0.5, 1.0) * (R * 3.0 / 128.0)
+	_shadow.modulate.a = 1.0 - h * 0.6
+	# Estela de fuego cuando va muy rapido
+	if vel.length() > 750.0 and not frozen:
+		_trail.add_point(global_position)
+		if _trail.get_point_count() > 9:
+			_trail.remove_point(0)
+	elif _trail.get_point_count() > 0:
+		_trail.remove_point(0)
 
 
 func reset(pos: Vector2) -> void:
 	position = pos
 	vel = Vector2.ZERO
 	spin = 0.0
-	_trail.clear()
-
-
-func _draw() -> void:
-	# Sombra en el suelo
-	var h := clampf((Game.GROUND_Y - position.y) / 500.0, 0.0, 1.0)
-	draw_set_transform(Vector2(0, Game.GROUND_Y - position.y + 6.0), 0.0, Vector2(1.0, 0.22))
-	draw_circle(Vector2.ZERO, R * (1.3 - h * 0.6), Color(0, 0, 0, 0.32 - h * 0.15))
-	# Estela de fuego
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	for i in _trail.size():
-		var k := float(i + 1) / float(_trail.size())
-		draw_circle(_trail[i] - global_position, R * k * 0.95, Color(1.0, 0.45 + 0.4 * k, 0.05, 0.35 * k))
-	# Cuerpo con squash & stretch
-	draw_set_transform(Vector2.ZERO, squash_angle, Vector2(1.0 - squash, 1.0 + squash))
-	draw_circle(Vector2.ZERO, R, Color("F4F4F4"))
-	draw_set_transform(Vector2.ZERO, angle, Vector2.ONE)
-	var dark := Color("141414")
-	var pent := PackedVector2Array()
-	for i in 5:
-		pent.append(Vector2.from_angle(TAU * i / 5.0 - PI / 2.0) * R * 0.42)
-	draw_colored_polygon(pent, dark)
-	for i in 5:
-		var a := TAU * i / 5.0 - PI / 2.0
-		var tip := Vector2.from_angle(a) * R * 0.95
-		var base := Vector2.from_angle(a) * R * 0.62
-		var perp := Vector2.from_angle(a + PI / 2.0) * R * 0.2
-		draw_colored_polygon(PackedVector2Array([tip, base + perp, base - perp]), dark)
-		draw_line(Vector2.from_angle(a) * R * 0.42, base, dark, 2.0)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	draw_arc(Vector2.ZERO, R - 1.0, 0.0, TAU, 32, Color(0.1, 0.1, 0.1), 2.5)
+	if _trail:
+		_trail.clear_points()

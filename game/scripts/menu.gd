@@ -2,15 +2,19 @@ extends Control
 ## Menu principal.
 
 var _howto: Control
+var _diff: Control
+var _stadium: Stadium
 
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
-	var st := Stadium.new()
-	st.show_goals = false
-	add_child(st)
-	st.cheer = 0.35
+	_stadium = Stadium.new()
+	_stadium.show_goals = false
+	add_child(_stadium)
+	_stadium.cheer = 0.35
+	get_viewport().size_changed.connect(_layout)
+	_layout()
 
 	var dim := ColorRect.new()
 	dim.color = Color(0.02, 0.04, 0.1, 0.62)
@@ -55,13 +59,14 @@ func _ready() -> void:
 		wrap.add_child(b)
 		col.add_child(wrap)
 
-	b_play.pressed.connect(func(): _start(true))
+	b_play.pressed.connect(func(): _diff.visible = true)
 	b_two.pressed.connect(func(): _start(false))
 	b_how.pressed.connect(func(): _howto.visible = true)
 	b_quit.pressed.connect(func(): get_tree().quit())
 
 	Game.pulse(b_play, 0.035, 1.2)
 	_build_howto()
+	_build_difficulty()
 
 	# Entrada escalonada
 	var i := 0
@@ -76,8 +81,14 @@ func _ready() -> void:
 	tt.tween_property(title, "rotation_degrees", -1.5, 1.4).set_trans(Tween.TRANS_SINE)
 
 
-func _start(vs_cpu: bool) -> void:
+func _layout() -> void:
+	var vs := get_viewport_rect().size
+	_stadium.position = ((vs - Vector2(Game.W, Game.H)) / 2.0).floor()
+
+
+func _start(vs_cpu: bool, level: int = 1) -> void:
 	Game.vs_cpu = vs_cpu
+	Game.difficulty = level
 	Sfx.play("whistle")
 	Game.go("res://scenes/match.tscn")
 
@@ -114,3 +125,39 @@ func _build_howto() -> void:
 	wrap.add_child(ok)
 	box.add_child(wrap)
 	ok.pressed.connect(func(): _howto.visible = false)
+
+
+func _build_difficulty() -> void:
+	_diff = Control.new()
+	_diff.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_diff.visible = false
+	add_child(_diff)
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.82)
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_diff.add_child(shade)
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 16)
+	_diff.add_child(box)
+	box.add_child(Game.make_label("DIFICULTAD DEL BOT", 60, Game.C_YELLOW, 10))
+	box.add_child(Game.make_label("Elige a tu rival", 28, Color.WHITE, 5))
+	var defs := [
+		["FACIL", "Reacciona lento y falla seguido", Game.C_GREEN, 0],
+		["NORMAL", "Un rival parejo", Game.C_YELLOW, 1],
+		["DIFICIL", "Rapido, preciso y sin piedad", Game.C_RED, 2],
+	]
+	for d in defs:
+		var b := Game.make_button(d[0], d[2], Game.C_NAVY if d[3] < 2 else Color.WHITE, 40, Vector2(460, 84))
+		var lvl: int = d[3]
+		b.pressed.connect(func(): _start(true, lvl))
+		var wrap := CenterContainer.new()
+		wrap.add_child(b)
+		box.add_child(wrap)
+		box.add_child(Game.make_label(d[1], 22, Color(1, 1, 1, 0.85), 4))
+	var back := Game.make_button("VOLVER", Game.C_SKY, Game.C_NAVY, 30, Vector2(320, 70))
+	back.pressed.connect(func(): _diff.visible = false)
+	var bw := CenterContainer.new()
+	bw.add_child(back)
+	box.add_child(bw)

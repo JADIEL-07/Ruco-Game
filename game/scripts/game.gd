@@ -5,12 +5,10 @@ extends Node
 const W := 1280.0
 const H := 720.0
 const GROUND_Y := 610.0
-const NET_X := 640.0
-const NET_TOP := 410.0
-const NET_HALF_W := 6.0
-const GOAL_W := 105.0
-const GOAL_TOP := 390.0
-const BAR_H := 14.0
+const NET_X := 640.0       # mitad de la cancha (barrera invisible solo para los jugadores)
+const GOAL_W := 76.0
+const GOAL_TOP := 432.0
+const BAR_H := 12.0
 const MATCH_TIME := 90.0
 const OVERTIME := 30.0
 
@@ -24,6 +22,8 @@ const C_GREEN := Color("10B981")
 const C_RED := Color("EF4444")
 
 var vs_cpu := true
+var difficulty := 1       # 0 facil, 1 normal, 2 dificil
+const DIFF_NAMES := ["FACIL", "NORMAL", "DIFICIL"]
 var player_name := "Invitado"
 var font: Font = null
 

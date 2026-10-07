@@ -5,13 +5,15 @@ extends Node2D
 const COLORS := [Color("FFDF00"), Color("F59E0B"), Color("38BDF8"), Color("10B981"), Color.WHITE, Color("EF4444")]
 
 var ambient := false
+var area := Vector2(Game.W, Game.H)
 var _p: Array = []  # cada pieza: [pos, vel, size, rot, rot_speed, color, life, gravity]
 
 
 func _ready() -> void:
 	if ambient:
-		for i in 40:
-			_p.append(_make(Vector2(randf() * Game.W, randf() * Game.H), false))
+		area = get_viewport_rect().size
+		for i in 30:
+			_p.append(_make(Vector2(randf() * area.x, randf() * area.y), false))
 
 
 func _make(pos: Vector2, burst: bool) -> Array:
@@ -46,8 +48,8 @@ func _process(dt: float) -> void:
 			c[6] = float(c[6]) - dt
 			if float(c[6]) <= 0.0:
 				_p.remove_at(i)
-		elif pos.y > Game.H + 20.0:
-			c[0] = Vector2(randf() * Game.W, -20.0)
+		elif pos.y > area.y + 20.0:
+			c[0] = Vector2(randf() * area.x, -20.0)
 		i -= 1
 	queue_redraw()
 
