@@ -3,6 +3,7 @@
 const RUCO_DOWNLOADS = {
   version: '0.5.1',
   windows: { file: 'downloads/RucoGame-Setup.exe', size: '34 MB' },
+  linux: { file: 'downloads/RucoGame-Linux.tar.gz', size: '30 MB' },
   android: { file: 'downloads/RucoGame.apk', size: '34 MB' },
 };
 
