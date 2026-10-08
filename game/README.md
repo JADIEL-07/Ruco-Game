@@ -11,6 +11,15 @@ Duelo 1 vs 1 de cabezones en 2D. Windows + Android.
 - Jugador 2 (local): flechas mover/saltar, Enter patear.
 - Android: botones en pantalla. Pausa: Esc.
 
+## Dos versiones
+Al pulsar JUGAR se elige el modo:
+- **Clasico**: el juego de siempre.
+- **English Challenge**: antes de cada saque aparece una pregunta de verbos modales (en ingles). Quien acierta recibe una ventaja
+  (gol x2/x3, velocidad, salto alto, patada fuerte, cabeza gigante, congelar al rival, porteria propia mas chica); quien falla o no
+  responde recibe una desventaja (cabeza pequena, lento, porteria propia mas grande, salto flotante, patada debil, salto bajo).
+  Todo se reinicia con cualquier gol. Respuestas: J1 teclas 1/2/3 (o clic/toque), J2 teclas 8/9/0.
+  Preguntas en `scripts/quiz_data.gd`, efectos en `scripts/effects.gd`, panel en `scripts/quiz_ui.gd`.
+
 ## Estructura
 - `scripts/game.gd` (autoload): constantes del campo, entradas, transiciones, UI.
 - `scripts/match.gd`: partido, reloj de 90 s, goles, prorroga, fin.

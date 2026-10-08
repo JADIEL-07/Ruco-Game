@@ -22,6 +22,8 @@ const C_GREEN := Color("10B981")
 const C_RED := Color("EF4444")
 
 var vs_cpu := true
+var english_mode := false  # false = juego clasico, true = English Challenge (preguntas + power-ups)
+var goal_top := [GOAL_TOP, GOAL_TOP]  # altura del larguero por lado (0 = izquierda, 1 = derecha); cambia con efectos
 var difficulty := 1       # 0 facil, 1 normal, 2 dificil
 const DIFF_NAMES := ["FACIL", "NORMAL", "DIFICIL"]
 var player_name := "Invitado"
@@ -57,6 +59,11 @@ func _ready() -> void:
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(_fade)
+
+
+## Texto segun el modo: espanol en el juego clasico, ingles en English Challenge.
+func L(es: String, en: String) -> String:
+	return en if english_mode else es
 
 
 func head_poly(ch: int) -> PackedVector2Array:
@@ -123,6 +130,13 @@ func _setup_inputs() -> void:
 	_add_action("p2_jump", [KEY_UP])
 	_add_action("p2_kick", [KEY_ENTER, KEY_KP_ENTER, KEY_KP_0])
 	_add_action("pause", [KEY_ESCAPE, KEY_P])
+	# Respuestas del quiz (English Challenge): J1 = 1 2 3, J2 = 8 9 0
+	_add_action("p1_ans1", [KEY_1, KEY_KP_1])
+	_add_action("p1_ans2", [KEY_2, KEY_KP_2])
+	_add_action("p1_ans3", [KEY_3, KEY_KP_3])
+	_add_action("p2_ans1", [KEY_8])
+	_add_action("p2_ans2", [KEY_9])
+	_add_action("p2_ans3", [KEY_0])
 
 
 func _add_action(action: String, keys: Array) -> void:

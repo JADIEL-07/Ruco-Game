@@ -2,7 +2,7 @@ extends Control
 ## Partido 1 vs 1: 90 segundos, porterias en los extremos. La mitad de la cancha es una barrera invisible
 ## que solo detiene a los jugadores (el balon pasa libremente).
 
-enum State { COUNTDOWN, PLAY, GOAL, OVER }
+enum State { COUNTDOWN, PLAY, GOAL, OVER, QUIZ, RESULT }
 
 const SUBSTEPS := 4
 
@@ -20,6 +20,10 @@ var _hit_cd := 0.0
 var _ai: AIBrain
 var _last_scorer := 0
 var _arena_off := Vector2.ZERO
+var quiz: QuizUI
+var lbl_fx: Array[Label] = [null, null]
+var pause_btn: Button
+var _qr_t := 0.0
 
 var world: Node2D
 var hud: Control
@@ -47,6 +51,8 @@ func _ready() -> void:
 	_build_overlays()
 	if Game.is_mobile():
 		_build_touch()
+	if Game.english_mode:
+		_build_quiz()
 	if Game.vs_cpu:
 		_ai = AIBrain.new(Game.difficulty)
 		players[1].kick_mult = float(_ai.cfg["power"])
@@ -84,7 +90,7 @@ func _build_world() -> void:
 		p.kicked.connect(func(): Sfx.play("kick", -3.0, randf_range(0.95, 1.1)))
 		world.add_child(p)
 		players.append(p)
-	players[0].tag = "TU" if Game.vs_cpu else "J1"
+	players[0].tag = Game.L("TU", "YOU") if Game.vs_cpu else "J1"
 	players[1].tag = "CPU" if Game.vs_cpu else "J2"
 
 	confetti = Confetti.new()
@@ -131,7 +137,7 @@ func _build_hud() -> void:
 
 	var ins := Game.safe_insets()
 	var cx := Game.W / 2.0
-	var names := [Game.player_name if Game.vs_cpu else "Jugador 1", "CPU" if Game.vs_cpu else "Jugador 2"]
+	var names := [Game.player_name if Game.vs_cpu else Game.L("Jugador 1", "Player 1"), "CPU" if Game.vs_cpu else Game.L("Jugador 2", "Player 2")]
 	if Game.vs_cpu:
 		names[1] = "CPU - %s" % Game.DIFF_NAMES[Game.difficulty]
 	for i in 2:
@@ -151,6 +157,13 @@ func _build_hud() -> void:
 		nm.size = Vector2(300, 50)
 		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT
 		hud.add_child(nm)
+		if Game.english_mode:
+			var fx := Game.make_label("", 24, Effects.GOOD_COLOR, 6)
+			fx.position = Vector2(x + 94.0, 78) if left else Vector2(x - 404.0, 78)
+			fx.size = Vector2(400, 34)
+			fx.horizontal_alignment = nm.horizontal_alignment
+			hud.add_child(fx)
+			lbl_fx[i] = fx
 
 	var pl := _panel(Vector2(cx - 200.0, 12), Vector2(120, 84), Color(0.01, 0.2, 0.4, 0.9))
 	var pt := _panel(Vector2(cx - 70.0, 8), Vector2(140, 92), Color(0.02, 0.04, 0.1, 0.92))
@@ -185,6 +198,7 @@ func _build_hud() -> void:
 	pb.position = Vector2(Game.W / 2.0 - 39.0, 110)
 	pb.pressed.connect(_toggle_pause)
 	hud.add_child(pb)
+	pause_btn = pb
 
 	var watcher := Node.new()
 	watcher.set_script(load("res://scripts/pause_watcher.gd"))
@@ -212,9 +226,9 @@ func _build_overlays() -> void:
 	pv.alignment = BoxContainer.ALIGNMENT_CENTER
 	pv.add_theme_constant_override("separation", 18)
 	pause_ui.add_child(pv)
-	pv.add_child(Game.make_label("PAUSA", 96, Game.C_YELLOW, 14))
-	var b1 := Game.make_button("REANUDAR", Game.C_YELLOW, Game.C_NAVY, 40, Vector2(440, 90))
-	var b2 := Game.make_button("SALIR AL MENU", Game.C_RED, Color.WHITE, 34, Vector2(440, 80))
+	pv.add_child(Game.make_label(Game.L("PAUSA", "PAUSE"), 96, Game.C_YELLOW, 14))
+	var b1 := Game.make_button(Game.L("REANUDAR", "RESUME"), Game.C_YELLOW, Game.C_NAVY, 40, Vector2(440, 90))
+	var b2 := Game.make_button(Game.L("SALIR AL MENU", "EXIT TO MENU"), Game.C_RED, Color.WHITE, 34, Vector2(440, 80))
 	for b in [b1, b2]:
 		var w := CenterContainer.new()
 		w.add_child(b)
@@ -236,12 +250,12 @@ func _build_overlays() -> void:
 	ov.alignment = BoxContainer.ALIGNMENT_CENTER
 	ov.add_theme_constant_override("separation", 16)
 	over_ui.add_child(ov)
-	ov.add_child(Game.make_label("FIN DEL PARTIDO", 40, Game.C_SKY, 8))
+	ov.add_child(Game.make_label(Game.L("FIN DEL PARTIDO", "FULL TIME"), 40, Game.C_SKY, 8))
 	over_title = Game.make_label("", 96, Game.C_YELLOW, 14)
 	ov.add_child(over_title)
 	over_sub = Game.make_label("", 64, Color.WHITE, 10)
 	ov.add_child(over_sub)
-	var b3 := Game.make_button("REVANCHA", Game.C_YELLOW, Game.C_NAVY, 40, Vector2(440, 90))
+	var b3 := Game.make_button(Game.L("REVANCHA", "REMATCH"), Game.C_YELLOW, Game.C_NAVY, 40, Vector2(440, 90))
 	var b4 := Game.make_button("MENU", Game.C_SKY, Game.C_NAVY, 34, Vector2(440, 80))
 	for b in [b3, b4]:
 		var w2 := CenterContainer.new()
@@ -288,16 +302,86 @@ func _build_touch() -> void:
 
 # ------------------------------------------------------------------ flujo
 func _kickoff(side: int) -> void:
+	if Game.english_mode:
+		_clear_effects()
 	for p in players:
 		p.reset_pos()
 	var x := Game.NET_X + (-210.0 if side == 0 else 210.0)
 	ball.reset(Vector2(x, 230.0))
 	ball.frozen = true
+	if Game.english_mode:
+		state = State.QUIZ
+		pause_btn.visible = false
+		quiz.ask(QuizData.next_question(), overtime)
+		return
 	state = State.COUNTDOWN
 	_cd = 3.0
 	_cd_last = 4
 	if overtime:
-		_show_banner("PRORROGA", "Gol de oro", Game.C_RED, 1.6)
+		_show_banner(Game.L("PRORROGA", "EXTRA TIME"), Game.L("Gol de oro", "Golden goal"), Game.C_RED, 1.6)
+
+
+# ------------------------------------------------------------------ English Challenge
+func _build_quiz() -> void:
+	quiz = QuizUI.new()
+	quiz.setup(Game.W, Game.vs_cpu, Game.difficulty)
+	quiz.resolved.connect(_on_quiz_resolved)
+	hud.add_child(quiz)
+
+
+## Quita todas las ventajas/desventajas (se llama en cada saque, o sea despues de cualquier gol).
+func _clear_effects() -> void:
+	for i in 2:
+		players[i].clear_modifiers()
+		lbl_fx[i].text = ""
+	Game.goal_top = [Game.GOAL_TOP, Game.GOAL_TOP]
+	stadium.queue_redraw()
+
+
+func _on_quiz_resolved(c0: bool, c1: bool) -> void:
+	var oks := [c0, c1]
+	var fx_names := ["", ""]
+	for i in 2:
+		var id := Effects.pick(oks[i])
+		_apply_effect(i, id)
+		fx_names[i] = String(Effects.NAMES[id])
+		lbl_fx[i].text = fx_names[i]
+		lbl_fx[i].add_theme_color_override("font_color", Effects.GOOD_COLOR if oks[i] else Effects.BAD_COLOR)
+	for p in players:
+		p.reset_pos()
+	stadium.queue_redraw()
+	quiz.show_result(fx_names, oks)
+	Sfx.play("whistle" if (c0 or c1) else "bounce", -2.0)
+	state = State.RESULT
+	_qr_t = 3.2
+
+
+func _apply_effect(i: int, id: String) -> void:
+	var p := players[i]
+	var o := players[1 - i]
+	match id:
+		"x2": p.goal_mult = 2
+		"x3": p.goal_mult = 3
+		"speed": p.speed_mult = 1.45
+		"jump": p.jump_mult = 1.3
+		"kick": p.kick_buff = 1.6
+		"big": p.set_size_mult(1.35)
+		"ice": o.freeze_start = 2.0
+		"smallgoal": Game.goal_top[i] = Game.GOAL_TOP + 70.0   # el jugador i defiende la porteria i
+		"small": p.set_size_mult(0.7)
+		"slow": p.speed_mult = 0.6
+		"biggoal": Game.goal_top[i] = Game.GOAL_TOP - 100.0
+		"floaty": p.grav_mult = 0.5
+		"weak": p.kick_buff = 0.55
+		"lowjump": p.jump_mult = 0.7
+
+
+func _begin_countdown() -> void:
+	quiz.hide_panel()
+	pause_btn.visible = true
+	state = State.COUNTDOWN
+	_cd = 3.0
+	_cd_last = 4
 
 
 func _show_banner(text: String, sub: String, color: Color, time: float) -> void:
@@ -365,7 +449,9 @@ func _process(delta: float) -> void:
 			if _cd <= 0.0:
 				state = State.PLAY
 				ball.frozen = false
-				_show_banner("YA!", "", Game.C_GREEN, 0.7)
+				for p in players:
+					p.freeze_t = p.freeze_start
+				_show_banner(Game.L("YA!", "GO!"), "", Game.C_GREEN, 0.7)
 				Sfx.play("whistle")
 		State.PLAY:
 			time_left -= dt
@@ -383,6 +469,10 @@ func _process(delta: float) -> void:
 					_kickoff(0 if _last_scorer == 1 else 1)
 		State.OVER:
 			_simulate(dt)
+		State.RESULT:
+			_qr_t -= dt
+			if _qr_t <= 0.0:
+				_begin_countdown()
 
 	# HUD y camara
 	if state == State.PLAY:
@@ -476,17 +566,16 @@ func _collide_circle(c: Vector2, r: float, cvel: Vector2, rest: float) -> void:
 
 
 func _check_goal() -> void:
-	if ball.position.y <= Game.GOAL_TOP:
-		return
-	if ball.position.x < Game.GOAL_W - 15.0:
+	if ball.position.x < Game.GOAL_W - 15.0 and ball.position.y > Game.goal_top[0]:
 		_goal(1)
-	elif ball.position.x > Game.W - Game.GOAL_W + 15.0:
+	elif ball.position.x > Game.W - Game.GOAL_W + 15.0 and ball.position.y > Game.goal_top[1]:
 		_goal(0)
 
 
 func _goal(scorer: int) -> void:
 	_last_scorer = scorer
-	score[scorer] += 1
+	var pts := players[scorer].goal_mult if Game.english_mode else 1
+	score[scorer] += pts
 	state = State.GOAL
 	_goal_t = 2.4
 	over_after_goal = overtime
@@ -500,13 +589,13 @@ func _goal(scorer: int) -> void:
 	var t := create_tween()
 	t.tween_property(lbl_score[scorer], "scale", Vector2(1.6, 1.6), 0.15)
 	t.tween_property(lbl_score[scorer], "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-	_show_banner("GOOOL!", _scorer_name(scorer), Game.C_YELLOW, 2.2)
+	_show_banner(Game.L("GOOOL!", "GOAL!") if pts == 1 else "GOAL x%d!" % pts, _scorer_name(scorer), Game.C_YELLOW, 2.2)
 
 
 func _scorer_name(i: int) -> String:
 	if Game.vs_cpu:
 		return Game.player_name.to_upper() if i == 0 else "CPU"
-	return "JUGADOR %d" % (i + 1)
+	return Game.L("JUGADOR %d", "PLAYER %d") % (i + 1)
 
 
 func _time_up() -> void:
@@ -526,11 +615,11 @@ func _end_match() -> void:
 	var res := ""
 	var sub := "%d  -  %d" % [score[0], score[1]]
 	if score[0] == score[1]:
-		res = "EMPATE"
+		res = Game.L("EMPATE", "DRAW")
 	elif Game.vs_cpu:
-		res = "GANASTE!" if score[0] > score[1] else "PERDISTE"
+		res = Game.L("GANASTE!", "YOU WIN!") if score[0] > score[1] else Game.L("PERDISTE", "YOU LOSE")
 	else:
-		res = "GANA EL J%d" % (1 if score[0] > score[1] else 2)
+		res = Game.L("GANA EL J%d", "PLAYER %d WINS") % (1 if score[0] > score[1] else 2)
 	over_title.text = res
 	over_sub.text = sub
 	over_ui.visible = true
