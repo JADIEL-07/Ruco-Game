@@ -1,7 +1,7 @@
 // Configuracion de descargas. Cuando tengas los archivos, copialos a
 // web/frontend/downloads/ y cambia `file` (null = "Proximamente").
 const RUCO_DOWNLOADS = {
-  version: '0.5.0',
+  version: '0.5.1',
   windows: { file: 'downloads/RucoGame-Setup.exe', size: '34 MB' },
   android: { file: 'downloads/RucoGame.apk', size: '34 MB' },
 };
