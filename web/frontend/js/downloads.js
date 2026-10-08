@@ -2,7 +2,7 @@
 // web/frontend/downloads/ y cambia `file` (null = "Proximamente").
 const RUCO_DOWNLOADS = {
   version: '0.3.0',
-  windows: { file: 'downloads/RucoGame-Windows.zip', size: '40 MB' },
+  windows: { file: 'downloads/RucoGame-Setup.exe', size: '31 MB' },
   android: { file: 'downloads/RucoGame.apk', size: '30 MB' },
 };
 
