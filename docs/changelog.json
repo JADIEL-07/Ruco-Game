@@ -3,7 +3,8 @@
     "version": "0.7.1",
     "date": "2026-10-08",
     "items": [
-      "Nuevo icono de la aplicación (sin fondo) en Windows, Android, la web y la pantalla de carga."
+      "Nuevo icono de la aplicación (sin fondo) en Windows, Android, Linux, la web y la pantalla de carga.",
+      "En Linux el paquete incluye el icono y un script (instalar-icono.sh) que crea el acceso en el menú de aplicaciones."
     ]
   },
   {
