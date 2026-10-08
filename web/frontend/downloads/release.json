@@ -1,10 +1,10 @@
 {
-  "version": "0.7.0",
+  "version": "0.7.1",
   "date": "2026-10-08",
   "files": {
     "windows": {
       "file": "downloads/RucoGame-Setup.exe",
-      "bytes": 35082570,
+      "bytes": 34868672,
       "updated": "2026-10-08"
     },
     "linux": {
@@ -14,11 +14,18 @@
     },
     "android": {
       "file": "downloads/RucoGame.apk",
-      "bytes": 34558614,
+      "bytes": 34288278,
       "updated": "2026-10-08"
     }
   },
   "changelog": [
+    {
+      "version": "0.7.1",
+      "date": "2026-10-08",
+      "items": [
+        "Nuevo icono de la aplicación (sin fondo) en Windows, Android, la web y la pantalla de carga."
+      ]
+    },
     {
       "version": "0.7.0",
       "date": "2026-10-08",
