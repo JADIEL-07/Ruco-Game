@@ -11,6 +11,9 @@ config/description="Duelo 1 vs 1 de cabezones en 2D."
 run/main_scene="res://scenes/cover.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 config/icon="res://icon.png"
+boot_splash/bg_color=Color(0.0235294, 0.0431373, 0.0980392, 1)
+boot_splash/image="res://assets/sprites/icon_512.png"
+boot_splash/fullsize=false
 
 [autoload]
 
