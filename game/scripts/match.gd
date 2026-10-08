@@ -406,7 +406,7 @@ func _simulate(dt: float) -> void:
 		ball.integrate(sub)
 		for p in players:
 			_collide_poly(p.world_poly(), p.vel, 0.9, p)
-			_collide_circle(p.foot_pos(), Player.FOOT_R, p.foot_vel * 0.5, 0.7)
+			_collide_circle(p.foot_pos(), p.foot_r(), p.foot_vel * 0.5, 0.7)
 		ball.collide_static(sub)
 	for p in players:
 		if p.try_kick(ball):

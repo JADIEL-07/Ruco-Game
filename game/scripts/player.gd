@@ -7,11 +7,12 @@ signal landed
 signal kicked
 
 const FOOT_R := 22.0
+const CHAR_SCALE := 0.8          # tamano del personaje respecto al arte original
 const MOVE_SPEED := 430.0
 const JUMP_V := -880.0
 const GRAV := 2400.0
 const KICK_TIME := 0.30
-const KICK_POWER := 1050.0
+const KICK_POWER := 1000.0
 
 var idx := 0
 var dir := 1
@@ -62,12 +63,13 @@ func setup(i: int, ch: int, color_idx: int, acc: int) -> void:
 		for k in poly.size():
 			poly[k] = Vector2(-poly[k].x, poly[k].y)
 	half_h = head_size.y / 2.0
-	rest_y = Game.GROUND_Y - (half_h + 2.0 + FOOT_R)
+	scale = Vector2.ONE * CHAR_SCALE
+	rest_y = Game.GROUND_Y - (half_h + 2.0 + FOOT_R) * CHAR_SCALE
 	var minx := 1e9
 	var maxx := -1e9
 	for p in poly:
-		minx = minf(minx, p.x)
-		maxx = maxf(maxx, p.x)
+		minx = minf(minx, p.x * CHAR_SCALE)
+		maxx = maxf(maxx, p.x * CHAR_SCALE)
 	if i == 0:
 		x_min = 8.0 - minx
 		x_max = Game.NET_X - 3.0 - maxx          # barrera invisible en la mitad
@@ -84,7 +86,7 @@ func world_poly() -> PackedVector2Array:
 	var out := PackedVector2Array()
 	out.resize(poly.size())
 	for k in poly.size():
-		out[k] = position + poly[k]
+		out[k] = position + poly[k] * CHAR_SCALE
 	return out
 
 
@@ -112,7 +114,11 @@ func foot_local() -> Vector2:
 
 
 func foot_pos() -> Vector2:
-	return position + foot_local()
+	return position + foot_local() * CHAR_SCALE
+
+
+func foot_r() -> float:
+	return FOOT_R * CHAR_SCALE
 
 
 func step(dt: float, move: float, jump: bool, kick: bool) -> void:
@@ -163,24 +169,33 @@ func step(dt: float, move: float, jump: bool, kick: bool) -> void:
 
 
 ## Aplica el golpe del pie si esta en la ventana activa. Devuelve true si impacto.
+## - Balon quieto en el piso: sale en parabola (globo), hasta ~46 grados.
+## - Balon a la altura del pie: tiro mas tenso.
+## - Balon por encima del pie: remate hacia abajo ("en picada").
 func try_kick(ball: Ball) -> bool:
-	if kick_t < 0.04 or kick_t > KICK_TIME * 0.8 or kick_hit:
+	if kick_t < 0.04 or kick_t > KICK_TIME * 0.85 or kick_hit:
 		return false
 	var fp := foot_pos()
-	var to_ball := ball.position - fp
-	if to_ball.length() > FOOT_R + Ball.R + 12.0:
+	if (ball.position - fp).length() > foot_r() + Ball.R + 14.0:
 		return false
 	kick_hit = true
-	var n := to_ball.normalized() if to_ball.length() > 0.01 else Vector2(dir, -0.4)
-	var d := (n * 0.5 + Vector2(dir * 0.8, -0.5)).normalized()
-	ball.vel = d * KICK_POWER * kick_mult + Vector2(vel.x * 0.4, 0.0)
+	var gap := (Game.GROUND_Y - Ball.R) - ball.position.y            # 0 = balon en el suelo
+	var lift := clampf(1.0 - gap / 130.0, 0.0, 1.0)                  # 1 = pegado al suelo
+	var elev := lerpf(deg_to_rad(12.0), deg_to_rad(46.0), lift)
+	var above := clampf((fp.y - ball.position.y - 22.0) / 60.0, 0.0, 1.0)   # balon claramente por encima del pie
+	elev = lerpf(elev, deg_to_rad(-22.0), above)
+	var d := Vector2(dir * cos(elev), -sin(elev))
+	var swing := clampf(foot_vel.length() / 1300.0, 0.0, 1.0)
+	var power := KICK_POWER * kick_mult * lerpf(0.85, 1.12, swing)
+	ball.vel = d * power + Vector2(vel.x * 0.35, vel.y * 0.2)
+	ball.spin = -dir * 14.0                                          # efecto hacia atras en el balon
 	return true
 
 
 func _draw() -> void:
 	# Sombra
 	var s := clampf(1.0 - (rest_y - position.y) / 600.0, 0.45, 1.0)
-	draw_set_transform(Vector2(0, Game.GROUND_Y - position.y + 4.0), 0.0, Vector2(1.0, 0.2))
+	draw_set_transform(Vector2(0, (Game.GROUND_Y - position.y + 4.0) / CHAR_SCALE), 0.0, Vector2(1.0, 0.2))
 	draw_circle(Vector2.ZERO, head_size.x * 0.55 * s, Color(0, 0, 0, 0.3))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
@@ -188,9 +203,9 @@ func _draw() -> void:
 	var w := clampf(sin(PI * clampf(kick_t / KICK_TIME, 0.0, 1.0)) * 2.0, 0.0, 1.0) if kick_t >= 0.0 else 0.0
 	# Media (pierna) detras de la cara
 	var leg_from := Vector2(dir * head_size.x * 0.12, half_h - 16.0)
-	draw_line(leg_from, fl + Vector2(-dir * 6.0, -6.0), Color.WHITE, 18.0)
-	draw_line(leg_from, fl + Vector2(-dir * 6.0, -6.0), ring_color, 5.0)
-	draw_line(leg_from + Vector2(dir * 6.0, 0), fl + Vector2(dir * 0.0, -6.0), Color(0, 0, 0, 0.14), 5.0)
+	draw_line(leg_from, fl + Vector2(-dir * 14.0, -6.0), Color.WHITE, 18.0)
+	draw_line(leg_from, fl + Vector2(-dir * 14.0, -6.0), ring_color, 5.0)
+	draw_line(leg_from + Vector2(dir * 6.0, 0), fl + Vector2(-dir * 8.0, -6.0), Color(0, 0, 0, 0.14), 5.0)
 
 	# Cara (squash & stretch + inclinacion)
 	draw_set_transform(Vector2.ZERO, _tilt, Vector2((1.0 + squash) * (-1.0 if flip else 1.0), 1.0 - squash))
@@ -204,7 +219,7 @@ func _draw() -> void:
 	# Zapatilla (textura con volumen)
 	draw_set_transform(fl, -0.9 * w * dir, Vector2(dir, 1))
 	if shoe_tex:
-		draw_texture_rect(shoe_tex, Rect2(-36.0, -27.0, 76.0, 49.0), false)
+		draw_texture_rect(shoe_tex, Rect2(-40.0, -14.0, 84.0, 35.0), false)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	# Etiqueta sobre la cabeza
