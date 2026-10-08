@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ci11pdqhnavx3"
-path="res://.godot/imported/shoe_p1.png-3d325fa9b0a1dc7787a8e7fda0a5b807.ctex"
+uid="uid://c8h00fn8ac152"
+path="res://.godot/imported/shoe_red.png-e8c303907e34b9049f79a460e2b7e3a3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/shoe_p1.png"
-dest_files=["res://.godot/imported/shoe_p1.png-3d325fa9b0a1dc7787a8e7fda0a5b807.ctex"]
+source_file="res://assets/sprites/shoe_red.png"
+dest_files=["res://.godot/imported/shoe_red.png-e8c303907e34b9049f79a460e2b7e3a3.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

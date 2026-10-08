@@ -39,21 +39,28 @@ var _tilt := 0.0
 var _dirty := true
 
 
-func setup(i: int) -> void:
+var char_idx := 0
+var cloth := 0
+var accessory := -1
+var flip := false
+
+
+func setup(i: int, ch: int, color_idx: int, acc: int) -> void:
 	idx = i
 	dir = 1 if i == 0 else -1
-	if i == 0:
-		head_tex = load("res://assets/sprites/head_p1.png")
-		shoe_tex = load("res://assets/sprites/shoe_p1.png")
-		head_size = HeadShapes.P1_SIZE
-		poly = HeadShapes.P1_POLY
-		ring_color = Color("38BDF8")
-	else:
-		head_tex = load("res://assets/sprites/head_p2.png")
-		shoe_tex = load("res://assets/sprites/shoe_p2.png")
-		head_size = HeadShapes.P2_SIZE
-		poly = HeadShapes.P2_POLY
-		ring_color = Color("FFDF00")
+	char_idx = ch
+	cloth = color_idx
+	accessory = acc
+	var data: Dictionary = Game.CHARACTERS[ch]
+	head_tex = load(data["head"])
+	shoe_tex = load("res://assets/sprites/shoe_%s.png" % Game.CLOTH_NAMES[color_idx])
+	ring_color = Game.CLOTH_COLORS[color_idx]
+	head_size = Game.head_size(ch)
+	flip = int(data["faces"]) != dir            # la imagen mira hacia el rival
+	poly = Game.head_poly(ch).duplicate()
+	if flip:
+		for k in poly.size():
+			poly[k] = Vector2(-poly[k].x, poly[k].y)
 	half_h = head_size.y / 2.0
 	rest_y = Game.GROUND_Y - (half_h + 2.0 + FOOT_R)
 	var minx := 1e9
@@ -186,10 +193,12 @@ func _draw() -> void:
 	draw_line(leg_from + Vector2(dir * 6.0, 0), fl + Vector2(dir * 0.0, -6.0), Color(0, 0, 0, 0.14), 5.0)
 
 	# Cara (squash & stretch + inclinacion)
-	draw_set_transform(Vector2.ZERO, _tilt, Vector2(1.0 + squash, 1.0 - squash))
+	draw_set_transform(Vector2.ZERO, _tilt, Vector2((1.0 + squash) * (-1.0 if flip else 1.0), 1.0 - squash))
 	if head_tex:
-		draw_texture_rect(head_tex, Rect2(-head_size / 2.0 + Vector2(5, 7), head_size), false, Color(0, 0, 0, 0.32))
+		draw_texture_rect(head_tex, Rect2(-head_size / 2.0 + Vector2(5 * (-1.0 if flip else 1.0), 7), head_size), false, Color(0, 0, 0, 0.32))
 		draw_texture_rect(head_tex, Rect2(-head_size / 2.0, head_size), false)
+	draw_set_transform(Vector2.ZERO, _tilt, Vector2(1.0 + squash, 1.0 - squash))
+	_draw_accessory()
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	# Zapatilla (textura con volumen)
@@ -202,3 +211,40 @@ func _draw() -> void:
 	if tag != "" and Game.font:
 		draw_string_outline(Game.font, Vector2(-60, -half_h - 10.0), tag, HORIZONTAL_ALIGNMENT_CENTER, 120, 26, 8, Color(0.02, 0.04, 0.1))
 		draw_string(Game.font, Vector2(-60, -half_h - 10.0), tag, HORIZONTAL_ALIGNMENT_CENTER, 120, 26, ring_color)
+
+
+func _draw_accessory() -> void:
+	if accessory < 0:
+		return
+	var w := head_size.x
+	var top := -half_h
+	match Game.ACCESSORIES[accessory]:
+		"crown":
+			var cx := dir * 0.02 * w
+			var base := top + 14.0
+			var pts := PackedVector2Array([
+				Vector2(cx - 26, base), Vector2(cx - 30, base - 30), Vector2(cx - 14, base - 16), Vector2(cx, base - 36),
+				Vector2(cx + 14, base - 16), Vector2(cx + 30, base - 30), Vector2(cx + 26, base)])
+			draw_colored_polygon(pts, Color("FFC400"))
+			draw_polyline(pts + PackedVector2Array([pts[0]]), Color("8A5A00"), 2.5)
+			draw_rect(Rect2(cx - 26, base - 7, 52, 8), Color("E09A00"))
+			for k in 3:
+				draw_circle(Vector2(cx - 14 + k * 14, base - 3), 3.2, [Color("EF4444"), Color("38BDF8"), Color("EF4444")][k])
+		"glasses":
+			var ex := dir * 0.27 * w
+			var ey := -0.08 * head_size.y
+			for k in 2:
+				var c := Vector2(ex - dir * 24.0 * k, ey)
+				draw_circle(c, 11.0, Color(0.05, 0.07, 0.12, 0.88))
+				draw_arc(c, 11.0, 0.0, TAU, 20, Color("FFDF00"), 2.5)
+			draw_line(Vector2(ex - dir * 11.0, ey), Vector2(ex - dir * 13.0, ey), Color("FFDF00"), 2.5)
+		"cap":
+			var cx := -dir * 0.02 * w
+			var by := top + 30.0
+			var dome := PackedVector2Array()
+			for k in 13:
+				var a := PI + PI * k / 12.0
+				dome.append(Vector2(cx + cos(a) * w * 0.34, by + sin(a) * 30.0))
+			draw_colored_polygon(dome, Game.CLOTH_COLORS[cloth].darkened(0.1))
+			draw_rect(Rect2(minf(cx, cx + dir * w * 0.62), by - 3.0, absf(w * 0.62), 7.0), Color(0.04, 0.06, 0.12))
+			draw_circle(Vector2(cx, by - 30.0), 3.0, Color.WHITE)

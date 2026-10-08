@@ -83,4 +83,4 @@ func _ready() -> void:
 func _on_start() -> void:
 	Game.player_name = "Invitado"
 	Sfx.play("whistle")
-	Game.go("res://scenes/menu.tscn")
+	Game.go("res://scenes/lobby.tscn")

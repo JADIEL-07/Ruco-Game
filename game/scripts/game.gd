@@ -25,6 +25,18 @@ var vs_cpu := true
 var difficulty := 1       # 0 facil, 1 normal, 2 dificil
 const DIFF_NAMES := ["FACIL", "NORMAL", "DIFICIL"]
 var player_name := "Invitado"
+
+# --- Personajes (agregar mas aqui: id, nombre, rol, frase, cabeza, hacia donde mira la imagen) ---
+const CHARACTERS := [
+	{"name": "ABELARDO", "role": "PERSONAJE", "quote": "Listo para saltar a la cancha.", "head": "res://assets/sprites/head_p1.png", "faces": 1, "principal": false, "figure": ""},
+	{"name": "PETRO", "role": "PERSONAJE PRINCIPAL", "quote": "\"El futbol tambien es una forma de transformar realidades.\"", "head": "res://assets/sprites/head_p2.png", "faces": -1, "principal": true, "figure": "res://assets/sprites/petro_full.png"},
+]
+const CLOTH_COLORS := [Color("F5C400"), Color("1D4ED8"), Color("DC2626"), Color("F1F5F9")]
+const CLOTH_NAMES := ["yellow", "blue", "red", "white"]
+const ACCESSORIES := ["crown", "glasses", "cap"]
+var selected := 1          # indice del personaje elegido (Petro por defecto)
+var cloth_color := 0
+var accessory := 0         # -1 = ninguno
 var font: Font = null
 
 var _fade: ColorRect
@@ -32,6 +44,7 @@ var _busy := false
 
 
 func _ready() -> void:
+	_load_prefs()
 	if ResourceLoader.exists("res://assets/fonts/LuckiestGuy-Regular.ttf"):
 		font = load("res://assets/fonts/LuckiestGuy-Regular.ttf")
 	_setup_inputs()
@@ -44,6 +57,36 @@ func _ready() -> void:
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(_fade)
+
+
+func head_poly(ch: int) -> PackedVector2Array:
+	return HeadShapes.P1_POLY if ch == 0 else HeadShapes.P2_POLY
+
+
+func head_size(ch: int) -> Vector2:
+	return HeadShapes.P1_SIZE if ch == 0 else HeadShapes.P2_SIZE
+
+
+func opponent_of(ch: int) -> int:
+	return (ch + 1) % CHARACTERS.size()
+
+
+func save_prefs() -> void:
+	var cf := ConfigFile.new()
+	cf.set_value("lobby", "selected", selected)
+	cf.set_value("lobby", "color", cloth_color)
+	cf.set_value("lobby", "accessory", accessory)
+	cf.set_value("audio", "enabled", Sfx.enabled)
+	cf.save("user://ruco.cfg")
+
+
+func _load_prefs() -> void:
+	var cf := ConfigFile.new()
+	if cf.load("user://ruco.cfg") != OK:
+		return
+	selected = clampi(int(cf.get_value("lobby", "selected", 1)), 0, CHARACTERS.size() - 1)
+	cloth_color = clampi(int(cf.get_value("lobby", "color", 0)), 0, CLOTH_COLORS.size() - 1)
+	accessory = clampi(int(cf.get_value("lobby", "accessory", 0)), -1, ACCESSORIES.size() - 1)
 
 
 ## Ajusta el ancho del campo a la proporcion de la pantalla para que no queden bandas vacias.
