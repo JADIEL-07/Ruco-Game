@@ -28,6 +28,8 @@ var home_x := 0.0
 var foot_vel := Vector2.ZERO
 var squash := 0.0
 var head_tex: Texture2D = null
+var shoe_tex: Texture2D = null
+var kick_mult := 1.0
 var head_size := Vector2(140, 150)
 var poly := PackedVector2Array()
 var half_h := 75.0
@@ -42,11 +44,13 @@ func setup(i: int) -> void:
 	dir = 1 if i == 0 else -1
 	if i == 0:
 		head_tex = load("res://assets/sprites/head_p1.png")
+		shoe_tex = load("res://assets/sprites/shoe_p1.png")
 		head_size = HeadShapes.P1_SIZE
 		poly = HeadShapes.P1_POLY
 		ring_color = Color("38BDF8")
 	else:
 		head_tex = load("res://assets/sprites/head_p2.png")
+		shoe_tex = load("res://assets/sprites/shoe_p2.png")
 		head_size = HeadShapes.P2_SIZE
 		poly = HeadShapes.P2_POLY
 		ring_color = Color("FFDF00")
@@ -60,11 +64,11 @@ func setup(i: int) -> void:
 	if i == 0:
 		x_min = 8.0 - minx
 		x_max = Game.NET_X - 3.0 - maxx          # barrera invisible en la mitad
-		home_x = 290.0
+		home_x = Game.W * 0.23
 	else:
 		x_min = Game.NET_X + 3.0 - minx
 		x_max = Game.W - 8.0 - maxx
-		home_x = 990.0
+		home_x = Game.W * 0.77
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	reset_pos()
 
@@ -162,7 +166,7 @@ func try_kick(ball: Ball) -> bool:
 	kick_hit = true
 	var n := to_ball.normalized() if to_ball.length() > 0.01 else Vector2(dir, -0.4)
 	var d := (n * 0.5 + Vector2(dir * 0.8, -0.5)).normalized()
-	ball.vel = d * KICK_POWER + Vector2(vel.x * 0.4, 0.0)
+	ball.vel = d * KICK_POWER * kick_mult + Vector2(vel.x * 0.4, 0.0)
 	return true
 
 
@@ -179,23 +183,19 @@ func _draw() -> void:
 	var leg_from := Vector2(dir * head_size.x * 0.12, half_h - 16.0)
 	draw_line(leg_from, fl + Vector2(-dir * 6.0, -6.0), Color.WHITE, 18.0)
 	draw_line(leg_from, fl + Vector2(-dir * 6.0, -6.0), ring_color, 5.0)
+	draw_line(leg_from + Vector2(dir * 6.0, 0), fl + Vector2(dir * 0.0, -6.0), Color(0, 0, 0, 0.14), 5.0)
 
 	# Cara (squash & stretch + inclinacion)
 	draw_set_transform(Vector2.ZERO, _tilt, Vector2(1.0 + squash, 1.0 - squash))
 	if head_tex:
+		draw_texture_rect(head_tex, Rect2(-head_size / 2.0 + Vector2(5, 7), head_size), false, Color(0, 0, 0, 0.32))
 		draw_texture_rect(head_tex, Rect2(-head_size / 2.0, head_size), false)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
-	# Zapato
-	draw_set_transform(fl, -0.9 * w * dir, Vector2.ONE)
-	var pts := PackedVector2Array([
-		Vector2(-22 * dir, -14), Vector2(4 * dir, -18), Vector2(24 * dir, -6),
-		Vector2(30 * dir, 8), Vector2(26 * dir, 16), Vector2(-22 * dir, 16),
-	])
-	draw_colored_polygon(pts, Color("141414"))
-	draw_line(Vector2(-22 * dir, 15), Vector2(27 * dir, 15), Color.WHITE, 5.0)
-	for i in 3:
-		draw_line(Vector2((-8 + i * 7) * dir, -8), Vector2((-2 + i * 7) * dir, 8), Color.WHITE, 3.0)
+	# Zapatilla (textura con volumen)
+	draw_set_transform(fl, -0.9 * w * dir, Vector2(dir, 1))
+	if shoe_tex:
+		draw_texture_rect(shoe_tex, Rect2(-36.0, -27.0, 76.0, 49.0), false)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	# Etiqueta sobre la cabeza

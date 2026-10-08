@@ -41,6 +41,7 @@ var _paused_ui := false
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	Game.fit_field(get_viewport_rect().size)
 	_build_world()
 	_build_hud()
 	_build_overlays()
@@ -48,6 +49,7 @@ func _ready() -> void:
 		_build_touch()
 	if Game.vs_cpu:
 		_ai = AIBrain.new(Game.difficulty)
+		players[1].kick_mult = float(_ai.cfg["power"])
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 	_kickoff(randi() % 2)
@@ -109,12 +111,14 @@ func _build_hud() -> void:
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(hud)
 
+	var ins := Game.safe_insets()
+	var cx := Game.W / 2.0
 	var names := [Game.player_name if Game.vs_cpu else "Jugador 1", "CPU" if Game.vs_cpu else "Jugador 2"]
 	if Game.vs_cpu:
 		names[1] = "CPU - %s" % Game.DIFF_NAMES[Game.difficulty]
 	for i in 2:
 		var left := i == 0
-		var x := 24.0 if left else Game.W - 24.0 - 84.0
+		var x := 24.0 + ins.x if left else Game.W - 24.0 - ins.y - 84.0
 		var face := TextureRect.new()
 		face.texture = players[i].head_tex
 		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -129,9 +133,9 @@ func _build_hud() -> void:
 		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT
 		hud.add_child(nm)
 
-	var pl := _panel(Vector2(440, 12), Vector2(120, 84), Color(0.01, 0.2, 0.4, 0.9))
-	var pt := _panel(Vector2(570, 8), Vector2(140, 92), Color(0.02, 0.04, 0.1, 0.92))
-	var pr := _panel(Vector2(720, 12), Vector2(120, 84), Color(0.4, 0.3, 0.0, 0.9))
+	var pl := _panel(Vector2(cx - 200.0, 12), Vector2(120, 84), Color(0.01, 0.2, 0.4, 0.9))
+	var pt := _panel(Vector2(cx - 70.0, 8), Vector2(140, 92), Color(0.02, 0.04, 0.1, 0.92))
+	var pr := _panel(Vector2(cx + 80.0, 12), Vector2(120, 84), Color(0.4, 0.3, 0.0, 0.9))
 	hud.add_child(pl)
 	hud.add_child(pt)
 	hud.add_child(pr)
@@ -239,6 +243,7 @@ func _build_touch() -> void:
 		["p1_jump", "text", "SALTAR", false, 164.0],
 		["p1_kick", "text", "PATEAR", false, 24.0],
 	]
+	var ins := Game.safe_insets()
 	for d in defs:
 		var tb := TouchButton.new()
 		tb.action = d[0]
@@ -247,7 +252,7 @@ func _build_touch() -> void:
 		tb.tint = Game.C_YELLOW if d[1] == "text" else Game.C_SKY
 		layer.add_child(tb)
 		var on_left: bool = d[3]
-		var off: float = d[4]
+		var off: float = float(d[4]) + (ins.x if on_left else ins.y)
 		tb.anchor_top = 1.0
 		tb.anchor_bottom = 1.0
 		tb.anchor_left = 0.0 if on_left else 1.0

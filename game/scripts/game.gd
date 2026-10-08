@@ -2,10 +2,10 @@ extends Node
 ## Autoload "Game": constantes del campo, estado global, entradas, transiciones y helpers de UI.
 
 # --- Campo (viewport 1280x720) ---
-const W := 1280.0
+var W := 1280.0            # ancho del campo: se adapta a la pantalla (1280..1800)
 const H := 720.0
 const GROUND_Y := 610.0
-const NET_X := 640.0       # mitad de la cancha (barrera invisible solo para los jugadores)
+var NET_X := 640.0         # mitad de la cancha (barrera invisible solo para los jugadores)
 const GOAL_W := 76.0
 const GOAL_TOP := 432.0
 const BAR_H := 12.0
@@ -44,6 +44,25 @@ func _ready() -> void:
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(_fade)
+
+
+## Ajusta el ancho del campo a la proporcion de la pantalla para que no queden bandas vacias.
+func fit_field(vs: Vector2) -> void:
+	var aspect := vs.x / maxf(vs.y, 1.0)
+	W = clampf(roundf(H * aspect), 1280.0, 1800.0)
+	NET_X = W / 2.0
+
+
+## Margen seguro (notch, esquinas redondeadas) en unidades del viewport: x = izquierda, y = derecha.
+func safe_insets() -> Vector2:
+	if not is_mobile():
+		return Vector2.ZERO
+	var win := Vector2(DisplayServer.window_get_size())
+	var safe := DisplayServer.get_display_safe_area()
+	if win.x <= 0.0 or safe.size.x <= 0:
+		return Vector2.ZERO
+	var k := get_viewport().get_visible_rect().size.x / win.x
+	return Vector2(maxf(0.0, safe.position.x * k), maxf(0.0, (win.x - safe.end.x) * k))
 
 
 func is_mobile() -> bool:
