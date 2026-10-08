@@ -96,9 +96,11 @@ func _draw() -> void:
 	draw_texture_rect(TEX_ARENA, _rect, false)
 	if show_goals:
 		var gy := Game.GROUND_Y - 196.0
-		draw_texture_rect(TEX_GOAL_L, Rect2(5, gy, 124, 204), false)
-		draw_set_transform(Vector2(W - 5.0, gy), 0.0, Vector2(-1, 1))
-		draw_texture_rect(TEX_GOAL_R, Rect2(0, 0, 124, 204), false)
+		var ex_l: float = Game.GOAL_TOP - float(Game.goal_top[0])   # >0: porteria mas alta, <0: mas baja
+		var ex_r: float = Game.GOAL_TOP - float(Game.goal_top[1])
+		draw_texture_rect(TEX_GOAL_L, Rect2(5, gy - ex_l, 124, 204 + ex_l), false)
+		draw_set_transform(Vector2(W - 5.0, gy - ex_r), 0.0, Vector2(-1, 1))
+		draw_texture_rect(TEX_GOAL_R, Rect2(0, 0, 124, 204 + ex_r), false)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	# Marco del estadio: paneles oscuros fuera de la arena (lados y arriba)
 	var wall := Color("070C1C")

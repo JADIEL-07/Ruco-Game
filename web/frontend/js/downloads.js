@@ -4,6 +4,7 @@ const FALLBACK = {
   version: '',
   files: {
     windows: { file: 'downloads/RucoGame-Setup.exe', bytes: 0 },
+    linux: { file: 'downloads/RucoGame-Linux.tar.gz', bytes: 0 },
     android: { file: 'downloads/RucoGame.apk', bytes: 0 },
   },
   changelog: [],

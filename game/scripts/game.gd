@@ -22,6 +22,8 @@ const C_GREEN := Color("10B981")
 const C_RED := Color("EF4444")
 
 var vs_cpu := true
+var english_mode := false  # false = juego clasico, true = English Challenge (preguntas + power-ups)
+var goal_top := [GOAL_TOP, GOAL_TOP]  # altura del larguero por lado (0 = izquierda, 1 = derecha); cambia con efectos
 var difficulty := 1       # 0 facil, 1 normal, 2 dificil
 const DIFF_NAMES := ["FACIL", "NORMAL", "DIFICIL"]
 var player_name := "Invitado"
@@ -57,6 +59,11 @@ func _ready() -> void:
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(_fade)
+
+
+## Texto segun el modo: espanol en el juego clasico, ingles en English Challenge.
+func L(es: String, en: String) -> String:
+	return en if english_mode else es
 
 
 func head_poly(ch: int) -> PackedVector2Array:

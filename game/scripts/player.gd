@@ -31,6 +31,17 @@ var squash := 0.0
 var head_tex: Texture2D = null
 var shoe_tex: Texture2D = null
 var kick_mult := 1.0
+# Modificadores del modo English Challenge (se reinician con cada gol)
+var kick_buff := 1.0
+var speed_mult := 1.0
+var jump_mult := 1.0
+var grav_mult := 1.0
+var size_mult := 1.0
+var goal_mult := 1
+var freeze_start := 0.0
+var freeze_t := 0.0
+var base_poly := PackedVector2Array()
+var base_head_size := Vector2(140, 150)
 var head_size := Vector2(140, 150)
 var poly := PackedVector2Array()
 var half_h := 75.0
@@ -56,12 +67,28 @@ func setup(i: int, ch: int, color_idx: int, acc: int) -> void:
 	head_tex = load(data["head"])
 	shoe_tex = load("res://assets/sprites/shoe_%s.png" % Game.CLOTH_NAMES[color_idx])
 	ring_color = Game.CLOTH_COLORS[color_idx]
-	head_size = Game.head_size(ch)
+	base_head_size = Game.head_size(ch)
 	flip = int(data["faces"]) != dir            # la imagen mira hacia el rival
-	poly = Game.head_poly(ch).duplicate()
+	base_poly = Game.head_poly(ch).duplicate()
 	if flip:
-		for k in poly.size():
-			poly[k] = Vector2(-poly[k].x, poly[k].y)
+		for k in base_poly.size():
+			base_poly[k] = Vector2(-base_poly[k].x, base_poly[k].y)
+	if i == 0:
+		home_x = Game.W * 0.23
+	else:
+		home_x = Game.W * 0.77
+	_apply_size()
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	reset_pos()
+
+
+## Recalcula silueta, alto y limites segun size_mult (1.0 = tamano normal).
+func _apply_size() -> void:
+	head_size = base_head_size * size_mult
+	poly = PackedVector2Array()
+	poly.resize(base_poly.size())
+	for k in base_poly.size():
+		poly[k] = base_poly[k] * size_mult
 	half_h = head_size.y / 2.0
 	scale = Vector2.ONE * CHAR_SCALE
 	rest_y = Game.GROUND_Y - (half_h + 2.0 + FOOT_R) * CHAR_SCALE
@@ -70,16 +97,30 @@ func setup(i: int, ch: int, color_idx: int, acc: int) -> void:
 	for p in poly:
 		minx = minf(minx, p.x * CHAR_SCALE)
 		maxx = maxf(maxx, p.x * CHAR_SCALE)
-	if i == 0:
+	if idx == 0:
 		x_min = 8.0 - minx
 		x_max = Game.NET_X - 3.0 - maxx          # barrera invisible en la mitad
-		home_x = Game.W * 0.23
 	else:
 		x_min = Game.NET_X + 3.0 - minx
 		x_max = Game.W - 8.0 - maxx
-		home_x = Game.W * 0.77
-	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	reset_pos()
+	_dirty = true
+
+
+func set_size_mult(m: float) -> void:
+	size_mult = m
+	_apply_size()
+
+
+func clear_modifiers() -> void:
+	kick_buff = 1.0
+	speed_mult = 1.0
+	jump_mult = 1.0
+	grav_mult = 1.0
+	goal_mult = 1
+	freeze_start = 0.0
+	freeze_t = 0.0
+	modulate = Color.WHITE
+	set_size_mult(1.0)
 
 
 func world_poly() -> PackedVector2Array:
@@ -122,13 +163,19 @@ func foot_r() -> float:
 
 
 func step(dt: float, move: float, jump: bool, kick: bool) -> void:
-	vel.x = move_toward(vel.x, move * MOVE_SPEED, 5000.0 * dt)
+	if freeze_t > 0.0:
+		freeze_t -= dt
+		move = 0.0
+		jump = false
+		kick = false
+		modulate = Color(0.55, 0.8, 1.0) if freeze_t > 0.0 else Color.WHITE
+	vel.x = move_toward(vel.x, move * MOVE_SPEED * speed_mult, 5000.0 * dt)
 	if jump and on_ground:
-		vel.y = JUMP_V
+		vel.y = JUMP_V * jump_mult
 		on_ground = false
 		squash = -0.18  # estiramiento al saltar
 	if not on_ground:
-		vel.y += GRAV * dt
+		vel.y += GRAV * grav_mult * dt
 	position += vel * dt
 	if position.x < x_min:
 		position.x = x_min
@@ -186,7 +233,7 @@ func try_kick(ball: Ball) -> bool:
 	elev = lerpf(elev, deg_to_rad(-22.0), above)
 	var d := Vector2(dir * cos(elev), -sin(elev))
 	var swing := clampf(foot_vel.length() / 1300.0, 0.0, 1.0)
-	var power := KICK_POWER * kick_mult * lerpf(0.85, 1.12, swing)
+	var power := KICK_POWER * kick_mult * kick_buff * lerpf(0.85, 1.12, swing)
 	ball.vel = d * power + Vector2(vel.x * 0.35, vel.y * 0.2)
 	ball.spin = -dir * 14.0                                          # efecto hacia atras en el balon
 	return true

@@ -24,6 +24,7 @@ var _swatches: Array = []
 var _acc_slots: Array = []
 var _slots: Array = []
 var _diff: Control
+var _mode: Control
 var _settings: Control
 var _howto_lbl: Label
 var _strip: Control
@@ -90,6 +91,7 @@ func _ready() -> void:
 	_build_left_menu()
 	_build_right_panel()
 	_build_strip()
+	_build_mode()
 	_build_difficulty()
 	_build_settings()
 	get_viewport().size_changed.connect(_layout)
@@ -289,7 +291,7 @@ func _build_left_menu() -> void:
 	var quit := _menu_button("SALIR" if not OS.has_feature("web") else "INICIO", "exit", false)
 	for b in [play, chars, cfg, quit]:
 		v.add_child(b)
-	play.pressed.connect(func(): _diff.visible = true)
+	play.pressed.connect(func(): _mode.visible = true)
 	chars.pressed.connect(_pulse_strip)
 	cfg.pressed.connect(func(): _settings.visible = true)
 	quit.pressed.connect(_on_quit)
@@ -535,6 +537,29 @@ func _wrap(b: Control) -> CenterContainer:
 	return w
 
 
+func _build_mode() -> void:
+	var r := _overlay("MODO DE JUEGO")
+	_mode = r[0]
+	var box: VBoxContainer = r[1]
+	box.add_child(Game.make_label("Elige tu version", 26, Color.WHITE, 5))
+	var defs := [
+		["CLASICO", "El juego de siempre: goles, balon y 90 segundos", Game.C_YELLOW, Game.C_NAVY, false],
+		["ENGLISH CHALLENGE", "Responde preguntas de verbos modales.\nAcierta y gana un power-up; falla y recibes una desventaja", Game.C_GREEN, Game.C_NAVY, true],
+	]
+	for d in defs:
+		var b := Game.make_button(d[0], d[2], d[3], 38, Vector2(560, 84))
+		var eng: bool = d[4]
+		b.pressed.connect(func():
+			Game.english_mode = eng
+			_mode.visible = false
+			_diff.visible = true)
+		box.add_child(_wrap(b))
+		box.add_child(Game.make_label(d[1], 20, Color(1, 1, 1, 0.85), 4))
+	var back := Game.make_button("VOLVER", Game.C_BLUE, Color.WHITE, 26, Vector2(300, 56))
+	back.pressed.connect(func(): _mode.visible = false)
+	box.add_child(_wrap(back))
+
+
 func _build_difficulty() -> void:
 	var r := _overlay("DIFICULTAD DEL BOT")
 	_diff = r[0]
@@ -556,7 +581,9 @@ func _build_difficulty() -> void:
 		two.pressed.connect(func(): _start(false, 1))
 		box.add_child(_wrap(two))
 	var back := Game.make_button("VOLVER", Game.C_BLUE, Color.WHITE, 26, Vector2(300, 56))
-	back.pressed.connect(func(): _diff.visible = false)
+	back.pressed.connect(func():
+		_diff.visible = false
+		_mode.visible = true)
 	box.add_child(_wrap(back))
 
 

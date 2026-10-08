@@ -382,7 +382,7 @@
 </span>
 <span class="block text-xs sm:text-sm font-sans font-extrabold normal-case tracking-normal mt-1 opacity-80">Sin instalar nada • Funciona en PC y celular</span>
 </a>
-<div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
 <!-- Windows -->
 <div class="tactical-card bg-[#0D182E]/95 border-4 border-sky-400/80 rounded-3xl p-8 shadow-arcade-pill-card flex flex-col items-center text-center">
 <div class="w-20 h-20 rounded-2xl bg-sky-500/20 border-2 border-sky-400 flex items-center justify-center mb-5">
@@ -407,12 +407,27 @@
 <span data-label="">Descargar APK</span>
 </a>
 </div>
+<!-- Linux -->
+<div class="tactical-card bg-[#1F1A0E]/95 border-4 border-amber-400/80 rounded-3xl p-8 shadow-arcade-pill-card flex flex-col items-center text-center">
+<div class="w-20 h-20 rounded-2xl bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center mb-5">
+<svg class="w-10 h-10 text-amber-400" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><polyline points="7 10 10 12.5 7 15"></polyline><line x1="12" x2="17" y1="15" y2="15"></line></svg>
+</div>
+<h3 class="font-arcade text-3xl text-amber-300 mb-1">Linux</h3>
+<p class="text-slate-400 text-xs font-bold uppercase tracking-wider mb-5">64 bits • .tar.gz • <span data-size="linux">—</span></p>
+<a class="btn-download btn-puffy-arcade w-full bg-gradient-to-b from-amber-300 via-amber-400 to-orange-500 text-slate-950 font-arcade text-xl sm:text-2xl px-8 py-4 rounded-3xl border-4 border-white shadow-arcade-pill-gold tracking-wider uppercase text-center flex items-center justify-center gap-3" data-download="linux" href="#descargas">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
+<span data-label="">Descargar Linux</span>
+</a>
+</div>
 </div>
 <p class="text-center text-slate-400 text-xs sm:text-sm font-semibold mt-8 max-w-2xl mx-auto leading-relaxed">
         🛡️ Si Windows bloquea el instalador ("Control de aplicaciones" o "Smart App Control"), juega directamente desde el navegador con el botón verde.
       </p>
 <p class="text-center text-slate-400 text-xs sm:text-sm font-semibold mt-4 max-w-2xl mx-auto leading-relaxed">
         📲 En Android, al instalar el APK tendrás que permitir la instalación desde "orígenes desconocidos" en los ajustes del dispositivo.
+      </p>
+<p class="text-center text-slate-400 text-xs sm:text-sm font-semibold mt-4 max-w-2xl mx-auto leading-relaxed">
+        🐧 En Linux, descomprime con <code>tar xzf RucoGame-Linux.tar.gz</code> y ejecuta <code>./RucoGame.x86_64</code>.
       </p>
 <!-- Novedades -->
 <div class="mt-16 max-w-3xl mx-auto" id="novedades">

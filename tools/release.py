@@ -11,7 +11,7 @@ from datetime import datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DL = os.path.join(ROOT, "web", "frontend", "downloads")
-FILES = {"windows": "RucoGame-Setup.exe", "android": "RucoGame.apk"}
+FILES = {"windows": "RucoGame-Setup.exe", "linux": "RucoGame-Linux.tar.gz", "android": "RucoGame.apk"}
 
 with open(os.path.join(ROOT, "docs", "changelog.json"), encoding="utf-8") as f:
     changelog = json.load(f)

@@ -1,4 +1,9 @@
 [
+  {"version": "0.7.0", "date": "2026-10-08", "items": [
+    "Nuevo modo English Challenge: antes de cada saque sale una pregunta de verbos modales con tres respuestas en el aire. Con super salto, patea la caja de tu respuesta.",
+    "Quien acierta recibe una ventaja (gol x2/x3, velocidad, salto, patada fuerte, cabeza gigante...); quien falla recibe una desventaja (cabeza pequeña, lento, portería grande...). Se reinician con cada gol.",
+    "Descarga para Linux. El modo nuevo ya está en la versión web y en Linux; Windows y Android se actualizan pronto."
+  ]},
   {"version": "0.6.0", "date": "2026-10-08", "items": [
     "Patada con física nueva: el balón quieto en el piso sale en parábola; con el balón a la altura del pie el tiro es más tenso, y con el balón por encima del pie sale hacia abajo.",
     "Botines de fútbol nuevos, con tacos, cordones y franja del color del equipo.",

@@ -91,8 +91,8 @@ func collide_static(dt: float) -> void:
 		vel.x = -absf(vel.x) * 0.7
 		bounced.emit(absf(vel.x), "wall")
 	# Largueros
-	_circle_rect(Rect2(0.0, Game.GOAL_TOP - Game.BAR_H, Game.GOAL_W, Game.BAR_H), 1.0)
-	_circle_rect(Rect2(Game.W - Game.GOAL_W, Game.GOAL_TOP - Game.BAR_H, Game.GOAL_W, Game.BAR_H), -1.0)
+	_circle_rect(Rect2(0.0, Game.goal_top[0] - Game.BAR_H, Game.GOAL_W, Game.BAR_H), 1.0)
+	_circle_rect(Rect2(Game.W - Game.GOAL_W, Game.goal_top[1] - Game.BAR_H, Game.GOAL_W, Game.BAR_H), -1.0)
 
 
 func _circle_rect(rect: Rect2, push: float) -> void:
