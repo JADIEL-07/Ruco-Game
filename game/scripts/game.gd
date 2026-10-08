@@ -130,13 +130,6 @@ func _setup_inputs() -> void:
 	_add_action("p2_jump", [KEY_UP])
 	_add_action("p2_kick", [KEY_ENTER, KEY_KP_ENTER, KEY_KP_0])
 	_add_action("pause", [KEY_ESCAPE, KEY_P])
-	# Respuestas del quiz (English Challenge): J1 = 1 2 3, J2 = 8 9 0
-	_add_action("p1_ans1", [KEY_1, KEY_KP_1])
-	_add_action("p1_ans2", [KEY_2, KEY_KP_2])
-	_add_action("p1_ans3", [KEY_3, KEY_KP_3])
-	_add_action("p2_ans1", [KEY_8])
-	_add_action("p2_ans2", [KEY_9])
-	_add_action("p2_ans3", [KEY_0])
 
 
 func _add_action(action: String, keys: Array) -> void:

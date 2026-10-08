@@ -5,6 +5,7 @@ extends Control
 enum State { COUNTDOWN, PLAY, GOAL, OVER, QUIZ, RESULT }
 
 const SUBSTEPS := 4
+const QUIZ_JUMP := 1.55
 
 var state := State.COUNTDOWN
 var time_left := Game.MATCH_TIME
@@ -312,6 +313,8 @@ func _kickoff(side: int) -> void:
 	if Game.english_mode:
 		state = State.QUIZ
 		pause_btn.visible = false
+		for p in players:
+			p.jump_mult = QUIZ_JUMP          # super salto para alcanzar las respuestas en el aire
 		quiz.ask(QuizData.next_question(), overtime)
 		return
 	state = State.COUNTDOWN
@@ -324,7 +327,7 @@ func _kickoff(side: int) -> void:
 # ------------------------------------------------------------------ English Challenge
 func _build_quiz() -> void:
 	quiz = QuizUI.new()
-	quiz.setup(Game.W, Game.vs_cpu, Game.difficulty)
+	quiz.setup(Game.W, Game.vs_cpu, Game.difficulty, players)
 	quiz.resolved.connect(_on_quiz_resolved)
 	hud.add_child(quiz)
 
@@ -341,6 +344,8 @@ func _clear_effects() -> void:
 func _on_quiz_resolved(c0: bool, c1: bool) -> void:
 	var oks := [c0, c1]
 	var fx_names := ["", ""]
+	for p in players:
+		p.jump_mult = 1.0
 	for i in 2:
 		var id := Effects.pick(oks[i])
 		_apply_effect(i, id)
@@ -427,13 +432,13 @@ func _read_input(i: int) -> Dictionary:
 func _process(delta: float) -> void:
 	var dt := minf(delta, 1.0 / 30.0)
 	_hit_cd -= dt
-	var active := state == State.COUNTDOWN or state == State.PLAY
+	var active := state == State.COUNTDOWN or state == State.PLAY or state == State.QUIZ
 	for i in 2:
 		var p := players[i]
 		var inp := {"move": 0.0, "jump": false, "kick": false}
 		if active:
 			if i == 1 and Game.vs_cpu:
-				inp = _ai.decide(p, ball, dt)
+				inp = quiz.cpu_input(p) if state == State.QUIZ else _ai.decide(p, ball, dt)
 			else:
 				inp = _read_input(i)
 		p.step(dt, inp["move"], inp["jump"], inp["kick"])
