@@ -109,6 +109,21 @@ func _panel(pos: Vector2, sz: Vector2, color: Color) -> Panel:
 
 
 func _build_hud() -> void:
+	var topbar := TextureRect.new()
+	var tg := Gradient.new()
+	tg.set_color(0, Color(0.01, 0.03, 0.1, 0.82))
+	tg.set_color(1, Color(0.01, 0.03, 0.1, 0.0))
+	var tgt := GradientTexture2D.new()
+	tgt.gradient = tg
+	tgt.fill_from = Vector2(0, 0)
+	tgt.fill_to = Vector2(0, 1)
+	topbar.texture = tgt
+	topbar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	topbar.stretch_mode = TextureRect.STRETCH_SCALE
+	topbar.anchor_right = 1.0
+	topbar.offset_bottom = 150.0
+	topbar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(topbar)
 	hud = Control.new()
 	hud.size = Vector2(Game.W, Game.H)
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
