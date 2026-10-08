@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b2xm5ybjsoj2q"
-path="res://.godot/imported/crowd.png-e8e5f1f37ce88ff2f512163656461f51.ctex"
+uid="uid://dsud3wgmvfocd"
+path="res://.godot/imported/goal_yellow.png-d2dffdc0408a9f95a3986090634d3357.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/crowd.png"
-dest_files=["res://.godot/imported/crowd.png-e8e5f1f37ce88ff2f512163656461f51.ctex"]
+source_file="res://assets/sprites/goal_yellow.png"
+dest_files=["res://.godot/imported/goal_yellow.png-d2dffdc0408a9f95a3986090634d3357.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
