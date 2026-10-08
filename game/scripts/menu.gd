@@ -8,6 +8,7 @@ var _stadium: Stadium
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	Game.fit_field(get_viewport_rect().size)
 
 	_stadium = Stadium.new()
 	_stadium.show_goals = false
