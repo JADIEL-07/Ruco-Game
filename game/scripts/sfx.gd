@@ -9,6 +9,9 @@ var enabled := true
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	var cf := ConfigFile.new()
+	if cf.load("user://ruco.cfg") == OK:
+		enabled = bool(cf.get_value("audio", "enabled", true))
 	for i in 8:
 		var p := AudioStreamPlayer.new()
 		add_child(p)

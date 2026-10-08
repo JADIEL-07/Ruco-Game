@@ -76,7 +76,10 @@ func _build_world() -> void:
 
 	for i in 2:
 		var p := Player.new()
-		p.setup(i)
+		if i == 0:
+			p.setup(0, Game.selected, Game.cloth_color, Game.accessory)
+		else:
+			p.setup(1, Game.opponent_of(Game.selected), 1 if Game.cloth_color == 0 else 0, -1)
 		p.landed.connect(func(): Sfx.play("bounce", -8.0, 1.3))
 		p.kicked.connect(func(): Sfx.play("kick", -3.0, randf_range(0.95, 1.1)))
 		world.add_child(p)
@@ -121,6 +124,7 @@ func _build_hud() -> void:
 		var x := 24.0 + ins.x if left else Game.W - 24.0 - ins.y - 84.0
 		var face := TextureRect.new()
 		face.texture = players[i].head_tex
+		face.flip_h = players[i].flip
 		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		face.custom_minimum_size = Vector2(84, 84)
@@ -303,7 +307,7 @@ func _toggle_pause() -> void:
 
 func _to_menu() -> void:
 	get_tree().paused = false
-	Game.go("res://scenes/menu.tscn")
+	Game.go("res://scenes/lobby.tscn")
 
 
 # ------------------------------------------------------------------ bucle

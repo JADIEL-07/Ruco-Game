@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b0ycpjr1bmkh7"
-path="res://.godot/imported/shoe_p2.png-80576434f38edb3394393b8960f65ff5.ctex"
+uid="uid://d4i5o8la1x6ff"
+path="res://.godot/imported/petro_full.png-1335d025f659e33201ce618420bd2994.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/shoe_p2.png"
-dest_files=["res://.godot/imported/shoe_p2.png-80576434f38edb3394393b8960f65ff5.ctex"]
+source_file="res://assets/sprites/petro_full.png"
+dest_files=["res://.godot/imported/petro_full.png-1335d025f659e33201ce618420bd2994.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
