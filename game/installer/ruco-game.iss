@@ -1,7 +1,7 @@
 ; Instalador de Ruco Game para Windows (Inno Setup 6)
 ; Compilar: ISCC.exe game\installer\ruco-game.iss  (requiere builds\windows\RucoGame.exe)
 #define AppName "Ruco Game"
-#define AppVersion "0.6.0"
+#define AppVersion "0.7.0"
 #define AppExe "RucoGame.exe"
 
 [Setup]
