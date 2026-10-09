@@ -270,7 +270,7 @@ func _menu_button(text: String, icon_kind: String, active: bool) -> Button:
 func _build_left_menu() -> void:
 	var ins := Game.safe_insets()
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _glass(Color(0.02, 0.04, 0.12, 0.78), Color("1E3A8A"), 18, 2))
+	panel.add_theme_stylebox_override("panel", _glass(Color(0.02, 0.04, 0.12, 0.96), Color("1E3A8A"), 18, 2))
 	panel.anchor_left = 0.0
 	panel.anchor_right = 0.0
 	panel.anchor_top = 0.5
@@ -316,7 +316,7 @@ func _pulse_strip() -> void:
 func _build_right_panel() -> void:
 	var ins := Game.safe_insets()
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _glass(Color(0.02, 0.05, 0.14, 0.86), Color("1E3A8A"), 20, 2))
+	panel.add_theme_stylebox_override("panel", _glass(Color(0.02, 0.05, 0.14, 0.96), Color("1E3A8A"), 20, 2))
 	panel.anchor_left = 1.0
 	panel.anchor_right = 1.0
 	panel.anchor_top = 0.5
@@ -440,7 +440,7 @@ func _refresh_options() -> void:
 # ------------------------------------------------------------------ carrusel
 func _build_strip() -> void:
 	_strip = PanelContainer.new()
-	_strip.add_theme_stylebox_override("panel", _glass(Color(0.02, 0.05, 0.14, 0.84), Color("2D4FB3"), 24, 2))
+	_strip.add_theme_stylebox_override("panel", _glass(Color(0.02, 0.05, 0.14, 0.95), Color("2D4FB3"), 24, 2))
 	_strip.anchor_left = 0.5
 	_strip.anchor_right = 0.5
 	_strip.anchor_top = 1.0
