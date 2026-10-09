@@ -1,24 +1,32 @@
 {
-  "version": "0.7.1",
-  "date": "2026-10-08",
+  "version": "0.7.2",
+  "date": "2026-10-09",
   "files": {
     "windows": {
       "file": "downloads/RucoGame-Setup.exe",
-      "bytes": 34868672,
-      "updated": "2026-10-08"
+      "bytes": 35110432,
+      "updated": "2026-10-09"
     },
     "linux": {
       "file": "downloads/RucoGame-Linux.tar.gz",
-      "bytes": 35848769,
-      "updated": "2026-10-08"
+      "bytes": 36097258,
+      "updated": "2026-10-09"
     },
     "android": {
       "file": "downloads/RucoGame.apk",
-      "bytes": 34288278,
-      "updated": "2026-10-08"
+      "bytes": 34550422,
+      "updated": "2026-10-09"
     }
   },
   "changelog": [
+    {
+      "version": "0.7.2",
+      "date": "2026-10-09",
+      "items": [
+        "Se corrigió la mancha donde estaba el balón del letrero de las gradas.",
+        "Se limpió el fondo del lobby: ya no se ven manchas junto a la tarjeta del personaje, a la del menú ni en el carrusel."
+      ]
+    },
     {
       "version": "0.7.1",
       "date": "2026-10-08",
