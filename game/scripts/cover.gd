@@ -80,6 +80,11 @@ func _ready() -> void:
 	t.chain().tween_callback(func(): Game.pulse(_btn, 0.04, 1.1))
 
 
+func _enter_tree() -> void:
+	# Aviso de actualizacion (Windows, Android y Linux)
+	call_deferred("add_child", UpdateCheck.new())
+
+
 func _on_start() -> void:
 	Game.player_name = "Guest"
 	Sfx.play("whistle")

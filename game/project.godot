@@ -7,7 +7,8 @@ config_version=5
 [application]
 
 config/name="Ruco Game"
-config/description="Duelo 1 vs 1 de cabezones en 2D."
+config/version="0.8.2"
+config/description="1 vs 1 big-head football with English questions."
 run/main_scene="res://scenes/cover.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 config/icon="res://icon.png"
