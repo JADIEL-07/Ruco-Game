@@ -65,7 +65,8 @@ func setup(i: int, ch: int, color_idx: int, acc: int) -> void:
 	accessory = acc
 	var data: Dictionary = Game.CHARACTERS[ch]
 	head_tex = load(data["head"])
-	shoe_tex = load("res://assets/sprites/shoe_%s.png" % Game.CLOTH_NAMES[color_idx])
+	# botin mirando hacia el rival; la version _l tiene el logo RUCO legible
+	shoe_tex = load("res://assets/sprites/shoe_%s%s.png" % [Game.CLOTH_NAMES[color_idx], "" if dir == 1 else "_l"])
 	ring_color = Game.CLOTH_COLORS[color_idx]
 	base_head_size = Game.head_size(ch)
 	flip = int(data["faces"]) != dir            # la imagen mira hacia el rival
@@ -264,9 +265,9 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	# Zapatilla (textura con volumen)
-	draw_set_transform(fl, -0.9 * w * dir, Vector2(dir, 1))
+	draw_set_transform(fl, -0.9 * w * dir, Vector2.ONE)
 	if shoe_tex:
-		draw_texture_rect(shoe_tex, Rect2(-40.0, -14.0, 84.0, 35.0), false)
+		draw_texture_rect(shoe_tex, Rect2(-44.0 if dir == 1 else -54.0, -22.0, 98.0, 44.0), false)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	# Etiqueta sobre la cabeza
