@@ -95,13 +95,19 @@ func _draw() -> void:
 	draw_texture_rect(TEX_GRASS, Rect2(-EXT, _rect.end.y - 4, W + EXT * 2.0, EXT), true, Color(0.75, 0.75, 0.75))
 	draw_texture_rect(TEX_ARENA, _rect, false)
 	if show_goals:
-		var gy := Game.GROUND_Y - 196.0
-		var ex_l: float = Game.GOAL_TOP - float(Game.goal_top[0])   # >0: porteria mas alta, <0: mas baja
-		var ex_r: float = Game.GOAL_TOP - float(Game.goal_top[1])
-		draw_texture_rect(TEX_GOAL_L, Rect2(5, gy - ex_l, 124, 204 + ex_l), false)
-		draw_set_transform(Vector2(W - 5.0, gy - ex_r), 0.0, Vector2(-1, 1))
-		draw_texture_rect(TEX_GOAL_R, Rect2(0, 0, 124, 204 + ex_r), false)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		# La textura (124x204) tiene la boca de 110 px de ancho y 197 px de alto; se escala al tamano real de la porteria.
+		var sx := Game.GOAL_W / 110.0
+		var sy := (Game.GROUND_Y - Game.GOAL_TOP + Game.BAR_H) / 197.0
+		var tw := 124.0 * sx
+		for side in 2:
+			var top: float = float(Game.goal_top[side]) - Game.BAR_H - 1.0
+			var th := 204.0 * sy + (Game.GOAL_TOP - float(Game.goal_top[side])) * 1.035
+			if side == 0:
+				draw_texture_rect(TEX_GOAL_L, Rect2(5, top, tw, th), false)
+			else:
+				draw_set_transform(Vector2(W - 5.0, top), 0.0, Vector2(-1, 1))
+				draw_texture_rect(TEX_GOAL_R, Rect2(0, 0, tw, th), false)
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	# Marco del estadio: paneles oscuros fuera de la arena (lados y arriba)
 	var wall := Color("070C1C")
 	draw_rect(Rect2(-EXT, -EXT, W + EXT * 2.0, EXT), wall)

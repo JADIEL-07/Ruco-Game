@@ -50,7 +50,7 @@ func _ready() -> void:
 	conf.ambient = true
 	add_child(conf)
 
-	_btn = Game.make_button("INICIAR COMO INVITADO", Game.C_YELLOW, Game.C_NAVY, 40, Vector2(640, 100))
+	_btn = Game.make_button("PLAY AS GUEST", Game.C_YELLOW, Game.C_NAVY, 40, Vector2(640, 100))
 	_btn.anchor_left = 0.5
 	_btn.anchor_right = 0.5
 	_btn.anchor_top = 1.0
@@ -62,7 +62,7 @@ func _ready() -> void:
 	add_child(_btn)
 	_btn.pressed.connect(_on_start)
 
-	var hint := Game.make_label("Sin registro • Gratis • 90 segundos de gloria", 22, Color.WHITE, 6)
+	var hint := Game.make_label("No sign-up • Free • 90 seconds of glory", 22, Color.WHITE, 6)
 	hint.anchor_left = 0.0
 	hint.anchor_right = 1.0
 	hint.anchor_top = 1.0
@@ -81,6 +81,6 @@ func _ready() -> void:
 
 
 func _on_start() -> void:
-	Game.player_name = "Invitado"
+	Game.player_name = "Guest"
 	Sfx.play("whistle")
 	Game.go("res://scenes/lobby.tscn")

@@ -91,8 +91,8 @@ func _build_world() -> void:
 		p.kicked.connect(func(): Sfx.play("kick", -3.0, randf_range(0.95, 1.1)))
 		world.add_child(p)
 		players.append(p)
-	players[0].tag = Game.L("TU", "YOU") if Game.vs_cpu else "J1"
-	players[1].tag = "CPU" if Game.vs_cpu else "J2"
+	players[0].tag = Game.L("TU", "YOU") if Game.vs_cpu else "P1"
+	players[1].tag = "CPU" if Game.vs_cpu else "P2"
 
 	confetti = Confetti.new()
 	confetti.z_index = 20
@@ -274,8 +274,8 @@ func _build_touch() -> void:
 	var defs := [
 		["p1_left", "left", "", true, 24.0],
 		["p1_right", "right", "", true, 164.0],
-		["p1_jump", "text", "SALTAR", false, 164.0],
-		["p1_kick", "text", "PATEAR", false, 24.0],
+		["p1_jump", "text", "JUMP", false, 164.0],
+		["p1_kick", "text", "KICK", false, 24.0],
 	]
 	var ins := Game.safe_insets()
 	for d in defs:
