@@ -96,6 +96,8 @@ func _ready() -> void:
 	_layout()
 	for c in Game.CHARACTERS:
 		_tex_cache[String(c["head"])] = load(String(c["head"]))
+		if String(c["figure"]) != "":
+			_tex_cache[String(c["figure"])] = load(String(c["figure"]))
 	_select(Game.selected, false)
 	_intro()
 
@@ -237,6 +239,10 @@ var _tex_cache := {}
 
 func _apply_bust(data: Dictionary, has_body: bool) -> void:
 	if has_body:
+		var fp := String(data["figure"])
+		if not _tex_cache.has(fp):
+			_tex_cache[fp] = load(fp)
+		_fig.texture = _tex_cache[fp]
 		return
 	var path := String(data["head"])
 	if not _tex_cache.has(path):

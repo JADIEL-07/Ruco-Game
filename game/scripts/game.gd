@@ -31,7 +31,7 @@ var lang := 0             # indice en Translations.LANGS (0 = ingles)
 
 # --- Personajes (agregar mas aqui: id, nombre, rol, frase, cabeza, hacia donde mira la imagen) ---
 const CHARACTERS := [
-	{"name": "ABELARDO", "role": "CHARACTER", "quote": "Ready to jump onto the pitch.", "head": "res://assets/sprites/head_p1.png", "faces": 1, "principal": false, "figure": ""},
+	{"name": "ABELARDO", "role": "CHARACTER", "quote": "Ready to jump onto the pitch.", "head": "res://assets/sprites/head_p1.png", "faces": 1, "principal": false, "figure": "res://assets/sprites/abelardo_full.png"},
 	{"name": "PETRO", "role": "MAIN CHARACTER", "quote": "\"Football is also a way to transform realities.\"", "head": "res://assets/sprites/head_p2.png", "faces": -1, "principal": true, "figure": "res://assets/sprites/petro_full.png"},
 ]
 const CLOTH_COLORS := [Color("F5C400"), Color("1D4ED8"), Color("DC2626"), Color("F1F5F9")]
