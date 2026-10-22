@@ -1,24 +1,32 @@
 {
-  "version": "0.8.0",
-  "date": "2026-10-21",
+  "version": "0.8.1",
+  "date": "2026-10-22",
   "files": {
     "windows": {
       "file": "downloads/RucoGame-Setup.exe",
-      "bytes": 35110635,
+      "bytes": 35483679,
       "updated": "2026-10-22"
     },
     "linux": {
       "file": "downloads/RucoGame-Linux.tar.gz",
-      "bytes": 36096515,
+      "bytes": 36470209,
       "updated": "2026-10-22"
     },
     "android": {
       "file": "downloads/RucoGame.apk",
-      "bytes": 34550422,
+      "bytes": 34928106,
       "updated": "2026-10-22"
     }
   },
   "changelog": [
+    {
+      "version": "0.8.1",
+      "date": "2026-10-22",
+      "items": [
+        "New RUCO football boots: black with lightning stripes, crown logo and colored studs, in the kit color you pick in the lobby.",
+        "The RUCO logo on the boot reads correctly on both sides of the pitch."
+      ]
+    },
     {
       "version": "0.8.0",
       "date": "2026-10-21",
