@@ -62,6 +62,40 @@ func _draw() -> void:
 		"lock":
 			draw_rect(Rect2(P.call(0.22, 0.45), Vector2(0.56, 0.4) * s), color)
 			draw_arc(P.call(0.5, 0.45), 0.2 * s, PI, TAU, 16, color, 0.09 * s)
+		"megaphone":
+			draw_colored_polygon(PackedVector2Array([P.call(0.12, 0.38), P.call(0.32, 0.38), P.call(0.78, 0.12), P.call(0.78, 0.82), P.call(0.32, 0.6), P.call(0.12, 0.6)]), color)
+			draw_colored_polygon(PackedVector2Array([P.call(0.24, 0.6), P.call(0.36, 0.6), P.call(0.42, 0.88), P.call(0.3, 0.88)]), color)
+			for k in 3:
+				var a := deg_to_rad(-30.0 + k * 30.0)
+				draw_line(P.call(0.86, 0.47) + Vector2.from_angle(a) * 0.04 * s, P.call(0.86, 0.47) + Vector2.from_angle(a) * 0.14 * s, color, 0.06 * s)
+		"bug":
+			draw_circle(P.call(0.5, 0.58), 0.26 * s, color)
+			draw_circle(P.call(0.5, 0.28), 0.13 * s, color)
+			for k in 3:
+				var y := 0.45 + k * 0.14
+				draw_line(P.call(0.24, y), P.call(0.06, y - 0.06 + k * 0.06), color, 0.06 * s)
+				draw_line(P.call(0.76, y), P.call(0.94, y - 0.06 + k * 0.06), color, 0.06 * s)
+			draw_line(P.call(0.5, 0.36), P.call(0.5, 0.84), Color(0.04, 0.05, 0.1), 0.05 * s)
+		"gift":
+			draw_rect(Rect2(P.call(0.12, 0.4), Vector2(0.76, 0.5) * s), color)
+			draw_rect(Rect2(P.call(0.06, 0.28), Vector2(0.88, 0.16) * s), color)
+			draw_rect(Rect2(P.call(0.45, 0.28), Vector2(0.1, 0.62) * s), Color(0.04, 0.05, 0.1))
+			draw_arc(P.call(0.37, 0.22), 0.1 * s, 0.0, TAU, 16, color, 0.06 * s)
+			draw_arc(P.call(0.63, 0.22), 0.1 * s, 0.0, TAU, 16, color, 0.06 * s)
+		"download":
+			draw_line(P.call(0.5, 0.08), P.call(0.5, 0.62), color, 0.13 * s)
+			draw_colored_polygon(PackedVector2Array([P.call(0.24, 0.48), P.call(0.76, 0.48), P.call(0.5, 0.76)]), color)
+			draw_polyline(PackedVector2Array([P.call(0.1, 0.66), P.call(0.1, 0.92), P.call(0.9, 0.92), P.call(0.9, 0.66)]), color, 0.11 * s)
+		"person":
+			draw_circle(P.call(0.5, 0.3), 0.2 * s, color)
+			var body := PackedVector2Array()
+			for k in 13:
+				var a := PI + PI * k / 12.0
+				body.append(P.call(0.5 + cos(a) * 0.36, 0.92 + sin(a) * 0.36))
+			draw_colored_polygon(body, color)
+		"close":
+			draw_line(P.call(0.15, 0.15), P.call(0.85, 0.85), color, 0.1 * s)
+			draw_line(P.call(0.85, 0.15), P.call(0.15, 0.85), color, 0.1 * s)
 		"left":
 			draw_polyline(PackedVector2Array([P.call(0.62, 0.15), P.call(0.28, 0.5), P.call(0.62, 0.85)]), color, 0.14 * s)
 		"right":
