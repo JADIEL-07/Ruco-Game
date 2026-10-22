@@ -27,6 +27,7 @@ var goal_top := [GOAL_TOP, GOAL_TOP]  # altura del larguero por lado (0 = izquie
 var difficulty := 1       # 0 facil, 1 normal, 2 dificil
 const DIFF_NAMES := ["EASY", "NORMAL", "HARD"]
 var player_name := "Guest"
+var lang := 0             # indice en Translations.LANGS (0 = ingles)
 
 # --- Personajes (agregar mas aqui: id, nombre, rol, frase, cabeza, hacia donde mira la imagen) ---
 const CHARACTERS := [
@@ -49,6 +50,10 @@ func _ready() -> void:
 	_load_prefs()
 	if ResourceLoader.exists("res://assets/fonts/LuckiestGuy-Regular.ttf"):
 		font = load("res://assets/fonts/LuckiestGuy-Regular.ttf")
+		# letras que Luckiest Guy no tiene (polaco, turco) salen de una fuente del sistema
+		var fb := SystemFont.new()
+		fb.font_names = PackedStringArray(["Arial Black", "Arial", "Noto Sans", "DejaVu Sans", "Roboto", "sans-serif"])
+		font.fallbacks = [fb]
 	_setup_inputs()
 	var layer := CanvasLayer.new()
 	layer.layer = 100
@@ -63,7 +68,14 @@ func _ready() -> void:
 
 ## Texto segun el modo: espanol en el juego clasico, ingles en English Challenge.
 func L(_es: String, en: String) -> String:
-	return en
+	return T(en)
+
+
+## Traduce un texto de la interfaz (clave = texto en ingles) al idioma elegido.
+func T(en: String) -> String:
+	if lang <= 0 or not Translations.T.has(en):
+		return en
+	return String(Translations.T[en][lang - 1])
 
 
 func head_poly(ch: int) -> PackedVector2Array:
@@ -83,6 +95,7 @@ func save_prefs() -> void:
 	cf.set_value("lobby", "selected", selected)
 	cf.set_value("lobby", "color", cloth_color)
 	cf.set_value("lobby", "accessory", accessory)
+	cf.set_value("ui", "lang", lang)
 	cf.set_value("audio", "enabled", Sfx.enabled)
 	cf.save("user://ruco.cfg")
 
@@ -94,6 +107,7 @@ func _load_prefs() -> void:
 	selected = clampi(int(cf.get_value("lobby", "selected", 1)), 0, CHARACTERS.size() - 1)
 	cloth_color = clampi(int(cf.get_value("lobby", "color", 0)), 0, CLOTH_COLORS.size() - 1)
 	accessory = clampi(int(cf.get_value("lobby", "accessory", 0)), -1, ACCESSORIES.size() - 1)
+	lang = clampi(int(cf.get_value("ui", "lang", 0)), 0, Translations.LANGS.size() - 1)
 
 
 ## Ajusta el ancho del campo a la proporcion de la pantalla para que no queden bandas vacias.

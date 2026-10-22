@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.8.5",
+    "date": "2026-10-22",
+    "items": [
+      "Language selector in Settings: English, Español, Português, Français, Deutsch, Italiano, Nederlands, Polski, Türkçe and Bahasa Indonesia. Your choice is saved.",
+      "The modal-verb questions stay in English so you keep practicing."
+    ]
+  },
+  {
     "version": "0.8.4",
     "date": "2026-10-22",
     "items": [

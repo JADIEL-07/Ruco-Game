@@ -283,10 +283,10 @@ func _build_left_menu() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	m.add_child(v)
-	var play := _menu_button("PLAY", "gamepad", true)
-	var chars := _menu_button("CHARACTER", "shirt", false)
-	var cfg := _menu_button("SETTINGS", "gear", false)
-	var quit := _menu_button("EXIT" if not OS.has_feature("web") else "HOME", "exit", false)
+	var play := _menu_button(Game.T("PLAY"), "gamepad", true)
+	var chars := _menu_button(Game.T("CHARACTER"), "shirt", false)
+	var cfg := _menu_button(Game.T("SETTINGS"), "gear", false)
+	var quit := _menu_button(Game.T("EXIT") if not OS.has_feature("web") else Game.T("HOME"), "exit", false)
 	for b in [play, chars, cfg, quit]:
 		v.add_child(b)
 	play.pressed.connect(func(): _diff.visible = true)
@@ -341,7 +341,7 @@ func _build_right_panel() -> void:
 
 	var pill := PanelContainer.new()
 	pill.add_theme_stylebox_override("panel", _glass(Color(0.04, 0.07, 0.17, 0.9), GOLD, 10, 2))
-	_pill_lbl = _label("MAIN CHARACTER", 13, Color("FFDF70"))
+	_pill_lbl = _label(Game.T("MAIN CHARACTER"), 13, Color("FFDF70"))
 	_pill_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var pm := MarginContainer.new()
 	pm.add_theme_constant_override("margin_top", 4)
@@ -356,7 +356,7 @@ func _build_right_panel() -> void:
 	v.add_child(_quote)
 	v.add_child(_sep())
 
-	v.add_child(_label("KIT COLOR", 16, GOLD))
+	v.add_child(_label(Game.T("KIT COLOR"), 16, GOLD))
 	var sw := HBoxContainer.new()
 	sw.add_theme_constant_override("separation", 12)
 	for i in Game.CLOTH_COLORS.size():
@@ -366,7 +366,7 @@ func _build_right_panel() -> void:
 	v.add_child(sw)
 	v.add_child(_sep())
 
-	v.add_child(_label("ACCESSORY", 16, GOLD))
+	v.add_child(_label(Game.T("ACCESSORY"), 16, GOLD))
 	var acc := HBoxContainer.new()
 	acc.add_theme_constant_override("separation", 10)
 	for i in Game.ACCESSORIES.size():
@@ -494,8 +494,8 @@ func _select(i: int, animate: bool) -> void:
 	Game.save_prefs()
 	var d: Dictionary = Game.CHARACTERS[i]
 	_name_lbl.text = String(d["name"])
-	_pill_lbl.text = String(d["role"])
-	_quote.text = String(d["quote"])
+	_pill_lbl.text = Game.T(String(d["role"]))
+	_quote.text = Game.T(String(d["quote"]))
 	_crown.visible = bool(d["principal"])
 	for s in _slots:
 		s.selected = (s.index == i)
@@ -536,26 +536,26 @@ func _wrap(b: Control) -> CenterContainer:
 
 
 func _build_difficulty() -> void:
-	var r := _overlay("BOT DIFFICULTY")
+	var r := _overlay(Game.T("BOT DIFFICULTY"))
 	_diff = r[0]
 	var box: VBoxContainer = r[1]
-	box.add_child(Game.make_label("Choose your opponent", 26, Color.WHITE, 5))
+	box.add_child(Game.make_label(Game.T("Choose your opponent"), 26, Color.WHITE, 5))
 	var defs := [
 		["EASY", "Slow to react and misses often", Game.C_GREEN, 0],
 		["NORMAL", "A fair match", Game.C_YELLOW, 1],
 		["HARD", "Fast, accurate and ruthless", Game.C_RED, 2],
 	]
 	for d in defs:
-		var b := Game.make_button(d[0], d[2], Game.C_NAVY if int(d[3]) < 2 else Color.WHITE, 38, Vector2(440, 74))
+		var b := Game.make_button(Game.T(d[0]), d[2], Game.C_NAVY if int(d[3]) < 2 else Color.WHITE, 38, Vector2(440, 74))
 		var lvl: int = d[3]
 		b.pressed.connect(func(): _start(true, lvl))
 		box.add_child(_wrap(b))
-		box.add_child(Game.make_label(d[1], 20, Color(1, 1, 1, 0.85), 4))
+		box.add_child(Game.make_label(Game.T(d[1]), 20, Color(1, 1, 1, 0.85), 4))
 	if not Game.is_mobile():
-		var two := Game.make_button("2 PLAYERS (PC)", Game.C_SKY, Game.C_NAVY, 28, Vector2(440, 64))
+		var two := Game.make_button(Game.T("2 PLAYERS (PC)"), Game.C_SKY, Game.C_NAVY, 28, Vector2(440, 64))
 		two.pressed.connect(func(): _start(false, 1))
 		box.add_child(_wrap(two))
-	var back := Game.make_button("BACK", Game.C_BLUE, Color.WHITE, 26, Vector2(300, 56))
+	var back := Game.make_button(Game.T("BACK"), Game.C_BLUE, Color.WHITE, 26, Vector2(300, 56))
 	back.pressed.connect(func(): _diff.visible = false)
 	box.add_child(_wrap(back))
 
@@ -568,19 +568,22 @@ func _start(vs_cpu: bool, level: int) -> void:
 
 
 func _build_settings() -> void:
-	var r := _overlay("SETTINGS")
+	var r := _overlay(Game.T("SETTINGS"))
 	_settings = r[0]
 	var box: VBoxContainer = r[1]
-	var snd := Game.make_button("SOUND: ON" if Sfx.enabled else "SOUND: OFF", Game.C_GREEN, Game.C_NAVY, 30, Vector2(400, 66))
+	var snd := Game.make_button(Game.T("SOUND: ON") if Sfx.enabled else Game.T("SOUND: OFF"), Game.C_GREEN, Game.C_NAVY, 30, Vector2(400, 66))
 	snd.pressed.connect(func():
 		Sfx.enabled = not Sfx.enabled
-		snd.text = "SOUND: ON" if Sfx.enabled else "SOUND: OFF"
+		snd.text = Game.T("SOUND: ON") if Sfx.enabled else Game.T("SOUND: OFF")
 		Game.save_prefs())
 	box.add_child(_wrap(snd))
-	var how := Game.make_button("HOW TO PLAY", Game.C_SKY, Game.C_NAVY, 30, Vector2(400, 66))
+	var lp := LangPicker.new()
+	lp.changed.connect(func(): Game.go("res://scenes/lobby.tscn"))
+	box.add_child(_wrap(lp))
+	var how := Game.make_button(Game.T("HOW TO PLAY"), Game.C_SKY, Game.C_NAVY, 30, Vector2(400, 66))
 	how.pressed.connect(func(): _howto_lbl.visible = not _howto_lbl.visible)
 	box.add_child(_wrap(how))
-	_howto_lbl = Game.make_label("Before each kick-off a modal-verb question appears: super jump and kick the box
+	_howto_lbl = Game.make_label(Game.T("HOWTO") if Game.lang > 0 else "Before each kick-off a modal-verb question appears: super jump and kick the box
 with your answer. Right = power-up, wrong = penalty.
 Hit the ball with your HEAD and kick with your FOOT; score in the rival goal.
 Matches last 90 seconds; a draw goes to 30 seconds of golden-goal extra time.
@@ -589,6 +592,6 @@ P1: A / D move, W jump, SPACE kick   |   P2: arrows and ENTER
 Mobile: on-screen buttons   |   Pause: ESC", 20, Color.WHITE, 4)
 	_howto_lbl.visible = false
 	box.add_child(_howto_lbl)
-	var back := Game.make_button("BACK", Game.C_BLUE, Color.WHITE, 26, Vector2(300, 56))
+	var back := Game.make_button(Game.T("BACK"), Game.C_BLUE, Color.WHITE, 26, Vector2(300, 56))
 	back.pressed.connect(func(): _settings.visible = false)
 	box.add_child(_wrap(back))

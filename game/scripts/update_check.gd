@@ -113,7 +113,7 @@ func _start_update(win: UpdateWindow) -> void:
 		return
 	if _platform_key() != "windows":
 		OS.shell_open(_download_url)
-		win.set_status("DOWNLOADING...")
+		win.set_status(Game.T("DOWNLOADING..."))
 		return
 	var dest := OS.get_cache_dir().path_join("RucoGame-Setup.exe")
 	var dl := HTTPRequest.new()
@@ -124,7 +124,7 @@ func _start_update(win: UpdateWindow) -> void:
 	var tick := func():
 		var total := dl.get_body_size()
 		if total > 0:
-			win.set_status("DOWNLOADING %d%%" % int(100.0 * dl.get_downloaded_bytes() / total))
+			win.set_status(Game.T("DOWNLOADING %d%%") % int(100.0 * dl.get_downloaded_bytes() / total))
 	var timer := Timer.new()
 	timer.wait_time = 0.2
 	timer.autostart = true
@@ -134,10 +134,10 @@ func _start_update(win: UpdateWindow) -> void:
 		timer.queue_free()
 		if result != HTTPRequest.RESULT_SUCCESS or code != 200:
 			win.set_busy(false)
-			win.set_status("UPDATE")
+			win.set_status(Game.T("UPDATE"))
 			OS.shell_open(_download_url)      # plan B: descarga desde el navegador
 			return
-		win.set_status("INSTALLING...")
+		win.set_status(Game.T("INSTALLING..."))
 		OS.shell_open(dest)
 		await get_tree().create_timer(1.0).timeout
 		get_tree().quit())
@@ -177,7 +177,7 @@ class UpdateWindow:
 	func set_status(t: String) -> void:
 		if _upd:
 			_upd.text = t
-			_upd.add_theme_font_size_override("font_size", 40 if t.length() <= 8 else 30)
+			_upd.add_theme_font_size_override("font_size", 40 if t.length() <= 10 else 28)
 
 	func set_busy(b: bool) -> void:
 		if _upd:
@@ -190,11 +190,11 @@ class UpdateWindow:
 		mega.position = Vector2(42, 70)
 		mega.rotation = deg_to_rad(-12)
 		add_child(mega)
-		var t1 := _title("NEW", 60, Color.WHITE)
+		var t1 := _title(Game.T("NEW"), 60, Color.WHITE)
 		t1.position = Vector2(176, 24)
 		t1.rotation = deg_to_rad(-5)
 		add_child(t1)
-		var t2 := _title("UPDATE!", 84, gold)
+		var t2 := _title(Game.T("UPDATE!"), 84, gold)
 		t2.position = Vector2(166, 74)
 		t2.rotation = deg_to_rad(-5)
 		add_child(t2)
@@ -222,10 +222,10 @@ class UpdateWindow:
 		desc.add_theme_font_size_override("normal_font_size", 22)
 		desc.add_theme_font_size_override("bold_font_size", 22)
 		desc.add_theme_color_override("default_color", Color(0.8, 0.83, 0.9))
-		desc.text = "We've improved the game experience with\n[b][color=white]new features, fixes[/color][/b] and more content."
+		desc.text = Game.T("UPDATE_DESC") if Game.lang > 0 else "We've improved the game experience with\n[b][color=white]new features, fixes[/color][/b] and more content."
 		desc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(desc)
-		var wn := _title("WHAT'S NEW", 32, gold)
+		var wn := _title(Game.T("WHAT'S NEW"), 32, gold)
 		wn.position = Vector2(46, 250)
 		wn.rotation = deg_to_rad(-2)
 		add_child(wn)
@@ -236,7 +236,7 @@ class UpdateWindow:
 			ic.position = Vector2(x, 306)
 			add_child(ic)
 			var l := Label.new()
-			l.text = items[i][1]
+			l.text = Game.T(items[i][1])
 			l.position = Vector2(x + 54, 300)
 			l.add_theme_font_size_override("font_size", 19)
 			l.add_theme_color_override("font_color", Color(0.9, 0.92, 0.97))
@@ -250,12 +250,12 @@ class UpdateWindow:
 		var v2 := _title("v" + to_v, 44, gold)
 		v2.position = Vector2(452, 382)
 		add_child(v2)
-		var upd := _button("UPDATE", gold, Color("0A0D18"), Vector2(44, 472), Vector2(386, 82), "download")
+		var upd := _button(Game.T("UPDATE"), gold, Color("0A0D18"), Vector2(44, 472), Vector2(386, 82), "download")
 		upd.pressed.connect(func(): update_pressed.emit())
 		_upd = upd
 		add_child(upd)
 		Game.pulse(upd, 0.03, 1.2)
-		var later := _button("LATER", Color("1E8BFF"), Color.WHITE, Vector2(466, 476), Vector2(318, 74), "")
+		var later := _button(Game.T("LATER"), Color("1E8BFF"), Color.WHITE, Vector2(466, 476), Vector2(318, 74), "")
 		later.pressed.connect(func(): closed.emit())
 		add_child(later)
 

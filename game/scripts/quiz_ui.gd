@@ -132,7 +132,7 @@ func ask(question: Dictionary, overtime: bool) -> void:
 	active = true
 	visible = true
 	modulate.a = 1.0
-	_head.text = ("EXTRA TIME - " if overtime else "") + "JUMP AND KICK YOUR ANSWER!"
+	_head.text = (Game.T("EXTRA TIME - ") if overtime else "") + Game.T("JUMP AND KICK YOUR ANSWER!")
 	_question.text = String(q["q"])
 	_question.visible = true
 	_result.visible = false
@@ -145,7 +145,7 @@ func ask(question: Dictionary, overtime: bool) -> void:
 			_labels[i][j].text = "%s  %s" % [LETTERS[j], opts[j]]
 			_boxes[i][j].modulate = Color.WHITE
 			_set_box(i, j, "idle")
-		_chips[i].text = "%s: choose!" % _who(i)
+		_chips[i].text = "%s: %s" % [_who(i), Game.T("choose!")]
 		_chips[i].add_theme_color_override("font_color", Game.C_YELLOW)
 	if vs_cpu:
 		var right: bool = randf() < float(CPU_RIGHT[clampi(difficulty, 0, 2)])
@@ -204,7 +204,7 @@ func _answer(who: int, pick: int) -> void:
 	Sfx.play("hit", -4.0, 1.3)
 	for j in 3:
 		_set_box(who, j, "locked" if j == pick else "dim")
-	_chips[who].text = "%s: LOCKED IN!" % _who(who)
+	_chips[who].text = "%s: %s" % [_who(who), Game.T("LOCKED IN!")]
 	_chips[who].add_theme_color_override("font_color", Game.C_GREEN)
 
 
@@ -236,8 +236,8 @@ func _set_box(i: int, j: int, state: String) -> void:
 
 func _who(i: int) -> String:
 	if vs_cpu:
-		return "YOU" if i == 0 else "CPU"
-	return "PLAYER %d" % (i + 1)
+		return Game.T("YOU") if i == 0 else "CPU"
+	return Game.T("PLAYER %d") % (i + 1)
 
 
 func _finish() -> void:
@@ -261,8 +261,8 @@ func show_result(fx_names: Array, goods: Array) -> void:
 	_question.visible = false
 	_bar.visible = false
 	var opts: Array = q["opts"]
-	_head.text = "RESULT"
-	_result.text = "ANSWER: %s" % String(opts[int(q["correct"])]).to_upper()
+	_head.text = Game.T("RESULT")
+	_result.text = Game.T("ANSWER: %s") % String(opts[int(q["correct"])]).to_upper()
 	_result.visible = true
 	_why.text = String(q["why"])
 	_why.visible = true
