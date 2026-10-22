@@ -75,7 +75,7 @@ func _build_guest_button() -> void:
 	pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stage.add_child(pad)
 	var hint := Label.new()
-	hint.text = "No sign-up  •  Free  •  90 seconds of glory"
+	hint.text = Game.T("No sign-up  •  Free  •  90 seconds of glory")
 	hint.position = Vector2(470, 800)
 	hint.size = Vector2(732, 36)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -83,7 +83,7 @@ func _build_guest_button() -> void:
 	hint.add_theme_color_override("font_color", Color(0.85, 0.88, 0.95))
 	_stage.add_child(hint)
 	_btn = Button.new()
-	_btn.text = "PLAY AS GUEST"
+	_btn.text = Game.T("PLAY AS GUEST")
 	_btn.focus_mode = Control.FOCUS_NONE
 	_btn.position = Vector2(540, 686)
 	_btn.size = Vector2(592, 100)
@@ -177,20 +177,23 @@ func _build_settings() -> void:
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 14)
 	_settings.add_child(box)
-	box.add_child(Game.make_label("SETTINGS", 56, Game.C_YELLOW, 10))
-	var snd := Game.make_button("SOUND: ON" if Sfx.enabled else "SOUND: OFF", Game.C_GREEN, Game.C_NAVY, 30, Vector2(400, 66))
+	box.add_child(Game.make_label(Game.T("SETTINGS"), 56, Game.C_YELLOW, 10))
+	var snd := Game.make_button(Game.T("SOUND: ON") if Sfx.enabled else Game.T("SOUND: OFF"), Game.C_GREEN, Game.C_NAVY, 30, Vector2(400, 66))
 	snd.pressed.connect(func():
 		Sfx.enabled = not Sfx.enabled
-		snd.text = "SOUND: ON" if Sfx.enabled else "SOUND: OFF"
+		snd.text = Game.T("SOUND: ON") if Sfx.enabled else Game.T("SOUND: OFF")
 		Game.save_prefs())
 	box.add_child(_center(snd))
-	var how := Game.make_button("HOW TO PLAY", Game.C_SKY, Game.C_NAVY, 30, Vector2(400, 66))
+	var lp := LangPicker.new()
+	lp.changed.connect(func(): Game.go("res://scenes/cover.tscn"))
+	box.add_child(_center(lp))
+	var how := Game.make_button(Game.T("HOW TO PLAY"), Game.C_SKY, Game.C_NAVY, 30, Vector2(400, 66))
 	how.pressed.connect(func(): _howto.visible = not _howto.visible)
 	box.add_child(_center(how))
-	_howto = Game.make_label("Before each kick-off a modal-verb question appears: super jump and kick the box\nwith your answer. Right = power-up, wrong = penalty.\nHit the ball with your HEAD and kick with your FOOT; score in the rival goal.\nMatches last 90 seconds; a draw goes to 30 seconds of golden-goal extra time.\n\nP1: A / D move, W jump, SPACE kick   |   P2: arrows and ENTER\nMobile: on-screen buttons   |   Pause: ESC", 20, Color.WHITE, 4)
+	_howto = Game.make_label(Game.T("HOWTO") if Game.lang > 0 else "Before each kick-off a modal-verb question appears: super jump and kick the box\nwith your answer. Right = power-up, wrong = penalty.\nHit the ball with your HEAD and kick with your FOOT; score in the rival goal.\nMatches last 90 seconds; a draw goes to 30 seconds of golden-goal extra time.\n\nP1: A / D move, W jump, SPACE kick   |   P2: arrows and ENTER\nMobile: on-screen buttons   |   Pause: ESC", 20, Color.WHITE, 4)
 	_howto.visible = false
 	box.add_child(_howto)
-	var back := Game.make_button("BACK", Game.C_BLUE, Color.WHITE, 26, Vector2(300, 56))
+	var back := Game.make_button(Game.T("BACK"), Game.C_BLUE, Color.WHITE, 26, Vector2(300, 56))
 	back.pressed.connect(func(): _settings.visible = false)
 	box.add_child(_center(back))
 
@@ -202,6 +205,6 @@ func _center(c: Control) -> CenterContainer:
 
 
 func _on_start() -> void:
-	Game.player_name = "Guest"
+	Game.player_name = Game.T("Guest")
 	Sfx.play("whistle")
 	Game.go("res://scenes/lobby.tscn")

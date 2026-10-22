@@ -1,24 +1,32 @@
 {
-  "version": "0.8.4",
+  "version": "0.8.5",
   "date": "2026-10-22",
   "files": {
     "windows": {
       "file": "downloads/RucoGame-Setup.exe",
-      "bytes": 38963305,
+      "bytes": 38980666,
       "updated": "2026-10-22"
     },
     "linux": {
       "file": "downloads/RucoGame-Linux.tar.gz",
-      "bytes": 39948991,
+      "bytes": 39966256,
       "updated": "2026-10-22"
     },
     "android": {
       "file": "downloads/RucoGame.apk",
-      "bytes": 38410279,
+      "bytes": 38426979,
       "updated": "2026-10-22"
     }
   },
   "changelog": [
+    {
+      "version": "0.8.5",
+      "date": "2026-10-22",
+      "items": [
+        "Language selector in Settings: English, Español, Português, Français, Deutsch, Italiano, Nederlands, Polski, Türkçe and Bahasa Indonesia. Your choice is saved.",
+        "The modal-verb questions stay in English so you keep practicing."
+      ]
+    },
     {
       "version": "0.8.4",
       "date": "2026-10-22",

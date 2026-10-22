@@ -138,9 +138,9 @@ func _build_hud() -> void:
 
 	var ins := Game.safe_insets()
 	var cx := Game.W / 2.0
-	var names := [Game.player_name if Game.vs_cpu else Game.L("Jugador 1", "Player 1"), "CPU" if Game.vs_cpu else Game.L("Jugador 2", "Player 2")]
+	var names := [Game.T(Game.player_name) if Game.vs_cpu else Game.L("Jugador 1", "Player 1"), "CPU" if Game.vs_cpu else Game.L("Jugador 2", "Player 2")]
 	if Game.vs_cpu:
-		names[1] = "CPU - %s" % Game.DIFF_NAMES[Game.difficulty]
+		names[1] = "CPU - %s" % Game.T(Game.DIFF_NAMES[Game.difficulty])
 	for i in 2:
 		var left := i == 0
 		var x := 24.0 + ins.x if left else Game.W - 24.0 - ins.y - 84.0
@@ -257,7 +257,7 @@ func _build_overlays() -> void:
 	over_sub = Game.make_label("", 64, Color.WHITE, 10)
 	ov.add_child(over_sub)
 	var b3 := Game.make_button(Game.L("REVANCHA", "REMATCH"), Game.C_YELLOW, Game.C_NAVY, 40, Vector2(440, 90))
-	var b4 := Game.make_button("MENU", Game.C_SKY, Game.C_NAVY, 34, Vector2(440, 80))
+	var b4 := Game.make_button(Game.T("MENU"), Game.C_SKY, Game.C_NAVY, 34, Vector2(440, 80))
 	for b in [b3, b4]:
 		var w2 := CenterContainer.new()
 		w2.add_child(b)
@@ -274,8 +274,8 @@ func _build_touch() -> void:
 	var defs := [
 		["p1_left", "left", "", true, 24.0],
 		["p1_right", "right", "", true, 164.0],
-		["p1_jump", "text", "JUMP", false, 164.0],
-		["p1_kick", "text", "KICK", false, 24.0],
+		["p1_jump", "text", Game.T("JUMP"), false, 164.0],
+		["p1_kick", "text", Game.T("KICK"), false, 24.0],
 	]
 	var ins := Game.safe_insets()
 	for d in defs:
@@ -349,7 +349,7 @@ func _on_quiz_resolved(c0: bool, c1: bool) -> void:
 	for i in 2:
 		var id := Effects.pick(oks[i])
 		_apply_effect(i, id)
-		fx_names[i] = String(Effects.NAMES[id])
+		fx_names[i] = Game.T(String(Effects.NAMES[id]))
 		lbl_fx[i].text = fx_names[i]
 		lbl_fx[i].add_theme_color_override("font_color", Effects.GOOD_COLOR if oks[i] else Effects.BAD_COLOR)
 	for p in players:
@@ -594,12 +594,12 @@ func _goal(scorer: int) -> void:
 	var t := create_tween()
 	t.tween_property(lbl_score[scorer], "scale", Vector2(1.6, 1.6), 0.15)
 	t.tween_property(lbl_score[scorer], "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-	_show_banner(Game.L("GOOOL!", "GOAL!") if pts == 1 else "GOAL x%d!" % pts, _scorer_name(scorer), Game.C_YELLOW, 2.2)
+	_show_banner(Game.L("GOOOL!", "GOAL!") if pts == 1 else Game.T("GOAL x%d!") % pts, _scorer_name(scorer), Game.C_YELLOW, 2.2)
 
 
 func _scorer_name(i: int) -> String:
 	if Game.vs_cpu:
-		return Game.player_name.to_upper() if i == 0 else "CPU"
+		return Game.T(Game.player_name).to_upper() if i == 0 else "CPU"
 	return Game.L("JUGADOR %d", "PLAYER %d") % (i + 1)
 
 
