@@ -1,24 +1,31 @@
 {
-  "version": "0.8.5",
+  "version": "0.8.6",
   "date": "2026-10-22",
   "files": {
     "windows": {
       "file": "downloads/RucoGame-Setup.exe",
-      "bytes": 38980666,
+      "bytes": 39093518,
       "updated": "2026-10-22"
     },
     "linux": {
       "file": "downloads/RucoGame-Linux.tar.gz",
-      "bytes": 39966256,
+      "bytes": 40077610,
       "updated": "2026-10-22"
     },
     "android": {
       "file": "downloads/RucoGame.apk",
-      "bytes": 38426979,
+      "bytes": 38541667,
       "updated": "2026-10-22"
     }
   },
   "changelog": [
+    {
+      "version": "0.8.6",
+      "date": "2026-10-22",
+      "items": [
+        "Smoother character switch in the lobby: the current character fades out and the new one glides in, with a gentle idle sway."
+      ]
+    },
     {
       "version": "0.8.5",
       "date": "2026-10-22",
