@@ -7,7 +7,7 @@ config_version=5
 [application]
 
 config/name="Ruco Game"
-config/version="0.8.2"
+config/version="0.8.3"
 config/description="1 vs 1 big-head football with English questions."
 run/main_scene="res://scenes/cover.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")

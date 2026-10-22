@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.8.3",
+    "date": "2026-10-22",
+    "items": [
+      "New start screen with the official art, version label and settings (sound and how to play).",
+      "New full-screen update window: when a new version is out it shows what's new, your version and the new one, with UPDATE and LATER."
+    ]
+  },
+  {
     "version": "0.8.2",
     "date": "2026-10-22",
     "items": [
