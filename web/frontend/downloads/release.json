@@ -1,24 +1,31 @@
 {
-  "version": "0.8.1",
+  "version": "0.8.2",
   "date": "2026-10-22",
   "files": {
     "windows": {
       "file": "downloads/RucoGame-Setup.exe",
-      "bytes": 35483679,
+      "bytes": 35486453,
       "updated": "2026-10-22"
     },
     "linux": {
       "file": "downloads/RucoGame-Linux.tar.gz",
-      "bytes": 36470209,
+      "bytes": 36474075,
       "updated": "2026-10-22"
     },
     "android": {
       "file": "downloads/RucoGame.apk",
-      "bytes": 34928106,
+      "bytes": 34932361,
       "updated": "2026-10-22"
     }
   },
   "changelog": [
+    {
+      "version": "0.8.2",
+      "date": "2026-10-22",
+      "items": [
+        "Update notice: when a new version is out, the game shows a bar on the start screen with an UPDATE button that downloads it (Windows, Android and Linux)."
+      ]
+    },
     {
       "version": "0.8.1",
       "date": "2026-10-22",
