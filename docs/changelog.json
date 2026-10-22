@@ -1,97 +1,106 @@
 [
   {
+    "version": "0.8.0",
+    "date": "2026-10-21",
+    "items": [
+      "The game is now English Challenge only: every kick-off starts with a modal-verb question.",
+      "Bigger goals: wider and taller, so it is easier to score.",
+      "The whole game and website are now in English."
+    ]
+  },
+  {
     "version": "0.7.2",
     "date": "2026-10-09",
     "items": [
-      "Se corrigió la mancha donde estaba el balón del letrero de las gradas.",
-      "Se limpió el fondo del lobby: ya no se ven manchas junto a la tarjeta del personaje, a la del menú ni en el carrusel."
+      "Fixed the smudge where the ball used to be on the stadium banner.",
+      "Cleaned up the lobby background: no more smudges next to the character card, the menu or the carousel."
     ]
   },
   {
     "version": "0.7.1",
     "date": "2026-10-08",
     "items": [
-      "Nuevo icono de la aplicación (sin fondo) en Windows, Android, Linux, la web y la pantalla de carga.",
-      "En Linux el paquete incluye el icono y un script (instalar-icono.sh) que crea el acceso en el menú de aplicaciones."
+      "New app icon (no background) on Windows, Android, Linux, the website and the loading screen.",
+      "On Linux the package includes the icon and a script (instalar-icono.sh) that adds a shortcut to your applications menu."
     ]
   },
   {
     "version": "0.7.0",
     "date": "2026-10-08",
     "items": [
-      "Nuevo modo English Challenge: antes de cada saque sale una pregunta de verbos modales con tres respuestas en el aire. Con super salto, patea la caja de tu respuesta.",
-      "Quien acierta recibe una ventaja (gol x2/x3, velocidad, salto, patada fuerte, cabeza gigante...); quien falla recibe una desventaja (cabeza pequeña, lento, portería grande...). Se reinician con cada gol.",
-      "Descarga para Linux. El modo nuevo ya está disponible en todas las plataformas: web, Windows, Android y Linux."
+      "New English Challenge mode: before each kick-off a modal-verb question appears with three answers in the air. Super jump and kick the box with your answer.",
+      "A right answer gives a power-up (goal x2/x3, speed, jump, strong kick, giant head...); a wrong answer gives a penalty (tiny head, slow, bigger goal...). They reset after each goal.",
+      "Linux download. The new mode is available on every platform: web, Windows, Android and Linux."
     ]
   },
   {
     "version": "0.6.0",
     "date": "2026-10-08",
     "items": [
-      "Patada con física nueva: el balón quieto en el piso sale en parábola; con el balón a la altura del pie el tiro es más tenso, y con el balón por encima del pie sale hacia abajo.",
-      "Botines de fútbol nuevos, con tacos, cordones y franja del color del equipo.",
-      "Personajes un poco más pequeños.",
-      "Se quitó el balón del letrero de las gradas."
+      "New kick physics: a ball resting on the ground flies in an arc; at foot height the shot is flatter, and above the foot it goes downward.",
+      "New football boots with studs, laces and a team-color stripe.",
+      "Slightly smaller characters.",
+      "Removed the ball from the stadium banner."
     ]
   },
   {
     "version": "0.5.1",
     "date": "2026-10-08",
     "items": [
-      "Cancha plana con franjas verticales, sin esquinas ni líneas en perspectiva.",
-      "Se quitó el nombre del césped y las caras de las pancartas de las gradas."
+      "Flat pitch with vertical stripes, no corners or perspective lines.",
+      "Removed the name from the grass and the faces from the stadium banners."
     ]
   },
   {
     "version": "0.5.0",
     "date": "2026-10-08",
     "items": [
-      "Nueva arena basada en el arte de referencia, con pancartas y vallas.",
-      "Porterías de neón (azul y amarilla) con red de hexágonos y corona.",
-      "Flashes de cámaras y destello de luz en las gradas cuando hay gol."
+      "New arena based on the reference art, with banners and boards.",
+      "Neon goals (blue and yellow) with a hexagon net and a crown.",
+      "Camera flashes and a light pulse in the stands after a goal."
     ]
   },
   {
     "version": "0.4.0",
     "date": "2026-10-08",
     "items": [
-      "Nuevo lobby: elige personaje (Abelardo y Petro), color de ropa y accesorio.",
-      "El menú de dificultad y los ajustes ahora están en el lobby."
+      "New lobby: pick your character (Abelardo and Petro), kit color and accessory.",
+      "Difficulty and settings are now in the lobby."
     ]
   },
   {
     "version": "0.3.1",
     "date": "2026-10-08",
     "items": [
-      "Juega directo en el navegador, sin instalar nada (botón verde de la web).",
-      "Pantalla de carga con la marca de Ruco Game.",
-      "Instalador de Windows en lugar del .zip."
+      "Play directly in your browser, nothing to install (green button on the website).",
+      "Ruco Game branded loading screen.",
+      "Windows installer instead of a .zip."
     ]
   },
   {
     "version": "0.3.0",
     "date": "2026-10-08",
     "items": [
-      "Bot mucho más fácil en Fácil y Normal; Difícil es el nivel de antes.",
-      "El campo se adapta a la proporción de la pantalla (celulares alargados) y respeta el notch.",
-      "Gradas con público animado, ola y banderas; césped, porterías y zapatillas con textura."
+      "Much easier bot on Easy and Normal; Hard is the old level.",
+      "The field adapts to the screen shape (tall phones) and respects the notch.",
+      "Animated crowd with waves and flags; textured grass, goals and boots."
     ]
   },
   {
     "version": "0.2.0",
     "date": "2026-10-07",
     "items": [
-      "Las caras tienen su silueta real como colisión.",
-      "La mitad de la cancha es una barrera invisible solo para los jugadores.",
-      "Balón nuevo, porterías más pequeñas y selector de dificultad del bot.",
-      "Mejor rendimiento y fluidez en celulares."
+      "Faces use their real outline for collisions.",
+      "The halfway line is an invisible wall for players only.",
+      "New ball, smaller goals and a bot difficulty selector.",
+      "Better performance on phones."
     ]
   },
   {
     "version": "0.1.0",
     "date": "2026-10-07",
     "items": [
-      "Primera versión: portada, menú, partido 1 vs 1 de 90 segundos y bot."
+      "First version: cover screen, menu, 90-second 1 vs 1 match and a bot."
     ]
   }
 ]

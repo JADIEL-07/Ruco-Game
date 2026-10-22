@@ -6,8 +6,8 @@ var W := 1280.0            # ancho del campo: se adapta a la pantalla (1280..180
 const H := 720.0
 const GROUND_Y := 610.0
 var NET_X := 640.0         # mitad de la cancha (barrera invisible solo para los jugadores)
-const GOAL_W := 110.0
-const GOAL_TOP := 425.0
+const GOAL_W := 140.0
+const GOAL_TOP := 385.0
 const BAR_H := 12.0
 const MATCH_TIME := 90.0
 const OVERTIME := 30.0
@@ -22,16 +22,16 @@ const C_GREEN := Color("10B981")
 const C_RED := Color("EF4444")
 
 var vs_cpu := true
-var english_mode := false  # false = juego clasico, true = English Challenge (preguntas + power-ups)
+var english_mode := true  # el juego solo tiene el modo English Challenge
 var goal_top := [GOAL_TOP, GOAL_TOP]  # altura del larguero por lado (0 = izquierda, 1 = derecha); cambia con efectos
 var difficulty := 1       # 0 facil, 1 normal, 2 dificil
-const DIFF_NAMES := ["FACIL", "NORMAL", "DIFICIL"]
-var player_name := "Invitado"
+const DIFF_NAMES := ["EASY", "NORMAL", "HARD"]
+var player_name := "Guest"
 
 # --- Personajes (agregar mas aqui: id, nombre, rol, frase, cabeza, hacia donde mira la imagen) ---
 const CHARACTERS := [
-	{"name": "ABELARDO", "role": "PERSONAJE", "quote": "Listo para saltar a la cancha.", "head": "res://assets/sprites/head_p1.png", "faces": 1, "principal": false, "figure": ""},
-	{"name": "PETRO", "role": "PERSONAJE PRINCIPAL", "quote": "\"El futbol tambien es una forma de transformar realidades.\"", "head": "res://assets/sprites/head_p2.png", "faces": -1, "principal": true, "figure": "res://assets/sprites/petro_full.png"},
+	{"name": "ABELARDO", "role": "CHARACTER", "quote": "Ready to jump onto the pitch.", "head": "res://assets/sprites/head_p1.png", "faces": 1, "principal": false, "figure": ""},
+	{"name": "PETRO", "role": "MAIN CHARACTER", "quote": "\"Football is also a way to transform realities.\"", "head": "res://assets/sprites/head_p2.png", "faces": -1, "principal": true, "figure": "res://assets/sprites/petro_full.png"},
 ]
 const CLOTH_COLORS := [Color("F5C400"), Color("1D4ED8"), Color("DC2626"), Color("F1F5F9")]
 const CLOTH_NAMES := ["yellow", "blue", "red", "white"]
@@ -62,8 +62,8 @@ func _ready() -> void:
 
 
 ## Texto segun el modo: espanol en el juego clasico, ingles en English Challenge.
-func L(es: String, en: String) -> String:
-	return en if english_mode else es
+func L(_es: String, en: String) -> String:
+	return en
 
 
 func head_poly(ch: int) -> PackedVector2Array:

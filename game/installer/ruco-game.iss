@@ -1,7 +1,7 @@
 ; Instalador de Ruco Game para Windows (Inno Setup 6)
 ; Compilar: ISCC.exe game\installer\ruco-game.iss  (requiere builds\windows\RucoGame.exe)
 #define AppName "Ruco Game"
-#define AppVersion "0.7.2"
+#define AppVersion "0.8.0"
 #define AppExe "RucoGame.exe"
 
 [Setup]
@@ -25,7 +25,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 
 [Languages]
-Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
@@ -38,4 +38,4 @@ Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#AppExe}"; Description: "Jugar a {#AppName}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#AppExe}"; Description: "Play {#AppName}"; Flags: nowait postinstall skipifsilent
