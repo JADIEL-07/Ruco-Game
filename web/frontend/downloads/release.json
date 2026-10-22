@@ -1,24 +1,31 @@
 {
-  "version": "0.8.6",
+  "version": "0.8.7",
   "date": "2026-10-22",
   "files": {
     "windows": {
       "file": "downloads/RucoGame-Setup.exe",
-      "bytes": 39093518,
+      "bytes": 39443706,
       "updated": "2026-10-22"
     },
     "linux": {
       "file": "downloads/RucoGame-Linux.tar.gz",
-      "bytes": 40077610,
+      "bytes": 40428602,
       "updated": "2026-10-22"
     },
     "android": {
       "file": "downloads/RucoGame.apk",
-      "bytes": 38541667,
+      "bytes": 38890043,
       "updated": "2026-10-22"
     }
   },
   "changelog": [
+    {
+      "version": "0.8.7",
+      "date": "2026-10-22",
+      "items": [
+        "Abelardo now appears full-body in the lobby, just like Petro."
+      ]
+    },
     {
       "version": "0.8.6",
       "date": "2026-10-22",
