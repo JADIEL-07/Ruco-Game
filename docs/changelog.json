@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.8.4",
+    "date": "2026-10-22",
+    "items": [
+      "UPDATE now gets the right file for your device: on Windows the game downloads the installer itself (with progress) and opens it; on Android it downloads the APK directly; on Linux the .tar.gz package."
+    ]
+  },
+  {
     "version": "0.8.3",
     "date": "2026-10-22",
     "items": [

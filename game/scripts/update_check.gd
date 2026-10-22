@@ -24,6 +24,7 @@ func _ready() -> void:
 		return
 	var force := OS.get_environment("RUCO_FAKE_UPDATE")       # solo para pruebas
 	if force != "":
+		_download_url = SITE_URL + "downloads/RucoGame-Setup.exe"
 		show_window(force)
 		return
 	_http = HTTPRequest.new()
@@ -92,9 +93,7 @@ func show_window(remote: String) -> void:
 	win.to_v = remote
 	_stage.add_child(win)
 	win.build()
-	win.update_pressed.connect(func():
-		if _download_url != "":
-			OS.shell_open(_download_url))
+	win.update_pressed.connect(func(): _start_update(win))
 	win.closed.connect(_close)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
@@ -103,6 +102,46 @@ func show_window(remote: String) -> void:
 	win.pivot_offset = PANEL.size / 2.0
 	win.scale = Vector2(0.85, 0.85)
 	create_tween().tween_property(win, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Descarga la actualizacion segun el dispositivo:
+## - Windows: baja el instalador dentro del juego (con progreso), lo abre y cierra el juego.
+## - Android: abre el enlace directo del APK (el sistema lo descarga y pide instalarlo).
+## - Linux: abre el enlace directo del paquete .tar.gz.
+func _start_update(win: UpdateWindow) -> void:
+	if _download_url == "":
+		return
+	if _platform_key() != "windows":
+		OS.shell_open(_download_url)
+		win.set_status("DOWNLOADING...")
+		return
+	var dest := OS.get_cache_dir().path_join("RucoGame-Setup.exe")
+	var dl := HTTPRequest.new()
+	dl.download_file = dest
+	dl.use_threads = true
+	add_child(dl)
+	win.set_busy(true)
+	var tick := func():
+		var total := dl.get_body_size()
+		if total > 0:
+			win.set_status("DOWNLOADING %d%%" % int(100.0 * dl.get_downloaded_bytes() / total))
+	var timer := Timer.new()
+	timer.wait_time = 0.2
+	timer.autostart = true
+	timer.timeout.connect(tick)
+	add_child(timer)
+	dl.request_completed.connect(func(result: int, code: int, _h: PackedStringArray, _b: PackedByteArray):
+		timer.queue_free()
+		if result != HTTPRequest.RESULT_SUCCESS or code != 200:
+			win.set_busy(false)
+			win.set_status("UPDATE")
+			OS.shell_open(_download_url)      # plan B: descarga desde el navegador
+			return
+		win.set_status("INSTALLING...")
+		OS.shell_open(dest)
+		await get_tree().create_timer(1.0).timeout
+		get_tree().quit())
+	dl.request(_download_url)
 
 
 func _layout() -> void:
@@ -133,6 +172,16 @@ class UpdateWindow:
 	var from_v := ""
 	var to_v := ""
 	var _ball: Texture2D
+	var _upd: Button
+
+	func set_status(t: String) -> void:
+		if _upd:
+			_upd.text = t
+			_upd.add_theme_font_size_override("font_size", 40 if t.length() <= 8 else 30)
+
+	func set_busy(b: bool) -> void:
+		if _upd:
+			_upd.disabled = b
 
 	func build() -> void:
 		_ball = load("res://assets/sprites/ball.png")
@@ -203,6 +252,7 @@ class UpdateWindow:
 		add_child(v2)
 		var upd := _button("UPDATE", gold, Color("0A0D18"), Vector2(44, 472), Vector2(386, 82), "download")
 		upd.pressed.connect(func(): update_pressed.emit())
+		_upd = upd
 		add_child(upd)
 		Game.pulse(upd, 0.03, 1.2)
 		var later := _button("LATER", Color("1E8BFF"), Color.WHITE, Vector2(466, 476), Vector2(318, 74), "")
@@ -231,9 +281,9 @@ class UpdateWindow:
 		if Game.font:
 			b.add_theme_font_override("font", Game.font)
 		b.add_theme_font_size_override("font_size", 40)
-		for c in ["font_color", "font_hover_color", "font_pressed_color"]:
+		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
 			b.add_theme_color_override(c, fg)
-		for st in ["normal", "hover", "pressed"]:
+		for st in ["normal", "hover", "pressed", "disabled"]:
 			var sb := StyleBoxFlat.new()
 			sb.bg_color = bg if st == "normal" else (bg.lightened(0.12) if st == "hover" else bg.darkened(0.12))
 			sb.set_corner_radius_all(14)
