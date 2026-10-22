@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.8.6",
+    "date": "2026-10-22",
+    "items": [
+      "Smoother character switch in the lobby: the current character fades out and the new one glides in, with a gentle idle sway."
+    ]
+  },
+  {
     "version": "0.8.5",
     "date": "2026-10-22",
     "items": [

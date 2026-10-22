@@ -94,17 +94,22 @@ func _ready() -> void:
 	_build_settings()
 	get_viewport().size_changed.connect(_layout)
 	_layout()
+	for c in Game.CHARACTERS:
+		_tex_cache[String(c["head"])] = load(String(c["head"]))
 	_select(Game.selected, false)
 	_intro()
 
 
 func _process(dt: float) -> void:
 	_t += dt
-	var bob := sin(_t * 1.5) * 5.0 * _scale
+	var bob := (sin(_t * 1.6) * 5.0 + _slide) * _scale
+	var sway := sin(_t * 0.8) * 0.006
 	if _fig:
 		_fig.position.y = _off.y + bob
+		_fig.rotation = sway
 	if _bust:
 		_bust.position.y = _bust_base_y + bob
+		_bust.rotation = sway
 
 
 var _bust_base_y := 0.0
@@ -192,23 +197,53 @@ func _layout() -> void:
 func _show_character(i: int, animate: bool) -> void:
 	var data: Dictionary = Game.CHARACTERS[i]
 	var has_body: bool = String(data["figure"]) != ""
-	if not has_body:
-		_bust.texture = load(data["head"])
-		_bust.flip_h = int(data["faces"]) == -1      # que mire hacia la derecha
-		_layout()
 	var target: Control = _fig if has_body else _bust
 	var other: Control = _bust if has_body else _fig
-	other.visible = false
-	target.visible = true
-	if animate:
-		target.modulate.a = 0.0
-		target.scale = Vector2(0.92, 0.92)
-		var t := create_tween().set_parallel(true)
-		t.tween_property(target, "modulate:a", 1.0, 0.22)
-		t.tween_property(target, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	else:
+	if _swap_tween:
+		_swap_tween.kill()
+	if not animate:
+		_apply_bust(data, has_body)
+		other.visible = false
+		target.visible = true
 		target.modulate.a = 1.0
 		target.scale = Vector2.ONE
+		_slide = 0.0
+		return
+	# 1) el personaje actual sale (se desvanece y baja un poco)
+	_swap_tween = create_tween()
+	var cur: Control = _fig if _fig.visible else _bust
+	_swap_tween.set_parallel(true)
+	_swap_tween.tween_property(cur, "modulate:a", 0.0, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_swap_tween.tween_property(self, "_slide", 18.0, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_swap_tween.tween_property(cur, "scale", Vector2(0.97, 0.97), 0.16)
+	# 2) cambio de imagen
+	_swap_tween.chain().tween_callback(func():
+		cur.visible = false
+		_apply_bust(data, has_body)
+		target.visible = true
+		target.modulate.a = 0.0
+		target.scale = Vector2(0.96, 0.96))
+	# 3) el nuevo entra suave (sube, aparece y crece sin rebotes bruscos)
+	_swap_tween.chain().set_parallel(true)
+	_swap_tween.tween_property(target, "modulate:a", 1.0, 0.32).from(0.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_swap_tween.tween_property(self, "_slide", 0.0, 0.42).from(18.0).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_swap_tween.tween_property(target, "scale", Vector2.ONE, 0.42).from(Vector2(0.96, 0.96)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+var _swap_tween: Tween
+var _slide := 0.0          # desplazamiento vertical extra durante el cambio de personaje
+var _tex_cache := {}
+
+
+func _apply_bust(data: Dictionary, has_body: bool) -> void:
+	if has_body:
+		return
+	var path := String(data["head"])
+	if not _tex_cache.has(path):
+		_tex_cache[path] = load(path)
+	_bust.texture = _tex_cache[path]
+	_bust.flip_h = int(data["faces"]) == -1      # que mire hacia la derecha
+	_layout()
 
 
 # ------------------------------------------------------------------ estilos
